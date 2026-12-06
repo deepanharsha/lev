@@ -43,6 +43,7 @@ in two tracks.
 | Expert | [Protocol specification](docs/PROTOCOL.md) | **draft** |
 | Expert | [Reference codec and test vectors](tools/levp_ref.py) | **draft** |
 | Beginner | Getting started (first blink in 10 minutes) | planned |
+| Contributor / expert | [Firmware library API design](docs/FIRMWARE_API.md) | **draft** |
 | Beginner | Firmware guide, with copy-paste sketches | planned |
 | Beginner | App guide | planned |
 | Beginner | Troubleshooting and FAQ | planned |

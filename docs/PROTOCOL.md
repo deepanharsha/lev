@@ -305,6 +305,8 @@ where it can (TCP, BLE); on serial it simply waits for another `HELLO`.
   closes it. On serial there is no timeout.
 * When the session ends for any reason (BYE, link lost, new HELLO), the MCU
   runs the failsafe in section 10.3.
+* At the start of each session every control returns to its declared initial
+  value, so the first `STATE` snapshot is well defined.
 
 ---
 
@@ -682,11 +684,12 @@ stream is LEVP unmodified. Android only.
 | `max_frame` | 128 | 256 |
 | RX buffer | ~134 B | ~262 B |
 | TX buffer | ~134 B | ~262 B |
-| Schema storage | in flash (`PROGMEM` / `const`) | in flash |
+| Schema storage | generated on the fly, labels in flash | same |
 | Dynamic allocation in the hot path | none | none |
 
-* The schema blob is `const` data, built at compile time from the declarations
-  in the sketch, and streamed out in chunks. It never needs to be copied to RAM.
+* The schema is never held in RAM as one blob: the firmware serialises it chunk
+  by chunk from its control declarations (labels live in flash) and streams it
+  out. `schema_rev` is a hash computed once at startup.
 * The whole parser is one state machine fed byte by byte from `loop()` (or a
   task), so a busy `loop()` cannot overflow a UART FIFO as long as it polls
   frequently. Document the 128-byte UART FIFO on ESP8266 for users who block in
