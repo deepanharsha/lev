@@ -2,9 +2,8 @@
 
 > **Status:** draft for review. Nothing here is implemented yet except the
 > reference codec in [`tools/levp_ref.py`](../tools/levp_ref.py), which generates
-> every hex example in this document. Items marked **[ASSUMPTION]** are my
-> interpretation of the design brief and need confirmation; they are collected
-> in [section 20](#20-open-items-and-assumptions).
+> every hex example in this document. Remaining open questions are
+> in [section 20](#20-decisions-and-open-items).
 
 LEVP is the single wire protocol used by **lev** between an ESP32 / ESP8266
 microcontroller and the mobile app. The same bytes travel over Wi-Fi (TCP),
@@ -387,7 +386,7 @@ firmware MUST reject them with `OUT_OF_RANGE`.
 `4` bool (1), `5` string (`vlen = 255`, value is `u8 length + bytes`).
 `min`/`max` are display hints for gauges and graphs (`0,0` = auto-range).
 
-**Retractable / spring sliders [ASSUMPTION].** I read "retractable" as a
+**Retractable / spring sliders.** A "retractable" slider is a
 spring-return slider: it snaps back to `rest` when the finger lifts. Mark it
 with `SPRING` (below); the app sends the final value `rest` (with ACK_REQ) on
 release.
@@ -476,8 +475,7 @@ described: efficient by default, polling on demand.
   applied `u16` interval.
 * In **POLL** mode, controls flagged **INTERRUPT** are still pushed
   immediately. This is how a hardware event (an emergency-stop pin, a limit
-  switch) reaches the app without waiting for the next poll. **[ASSUMPTION]**
-  This is my reading of "can be overridden by Poll and Interrupt".
+  switch) reaches the app without waiting for the next poll.
 * The app can send a one-off `POLL` in BROADCAST mode to force a resync.
 * In BROADCAST mode, `min_interval_ms` rate-limits noisy sensors, and
   `period_ms` makes the firmware send a value even if it did not change
@@ -534,9 +532,8 @@ example when a mode switch changes the available controls. Requires
    `STATE` snapshot and the app rebuilds the UI live. The app SHOULD keep the
    user's in-memory positions for controls whose ID and type are unchanged.
 4. **Reject** → app sends `SCHEMA_RESP(rev, 0)` then `BYE` and drops the
-   connection. **[ASSUMPTION]** Because the firmware is the source of truth, a
-   fresh connection will receive the new schema, so reject really means "end this
-   session"; see open item 3.
+   connection. Because the firmware is the source of truth, a
+   fresh connection receives the new schema, so reject means "end this session".
 
 The same `SCHEMA_RESP` is also sent for the initial schema; there, reject means
 the app could not use it (for example an unsupported `blob_format`) and the MCU
@@ -873,24 +870,21 @@ vectors.
 
 ---
 
-## 20. Open items and assumptions
+## 20. Decisions and open items
 
-1. **"Retractable" sliders** = spring-return sliders (`SPRING` + `rest`). Is that
-   what you mean, or do you mean sliders that collapse/hide?
-2. **"Poll and Interrupt"** override: in POLL mode only INTERRUPT-flagged
-   controls are still pushed. Correct?
-3. **Schema push, reject path.** Reject currently means "end the session", and
-   the next connection gets the new schema anyway. Should reject instead keep the
-   old session open (the app stays on a stale UI, and events for removed
-   controls are ignored)? I recommend not.
-4. **Logging default.** The firmware library grants `LOG_REQ` by default; the
-   sketch can deny. Is "granted unless the sketch says otherwise" right for a
-   hobbyist default?
-5. **Layouts on a schema accept** are kept in memory by ID+type. Fine, since
-   nothing persists past session end?
-6. **Licence.** Which FOSS licence for code (MIT / Apache-2.0 / GPL-3.0) and for
-   docs (CC BY 4.0 / same as code)? No `LICENSE` file has been added yet.
-7. **Station-mode Wi-Fi** (joining a home router) is out of scope for v1. OK to
-   defer?
-8. **Name of the firmware library** and the app: the examples use "lev". No code
-   names are fixed.
+**Confirmed in review**
+
+1. "Retractable" sliders are spring-return sliders (`SPRING` + `rest`).
+2. In POLL mode, INTERRUPT-flagged controls are still pushed immediately.
+3. Rejecting a pushed schema ends the session; reconnecting fetches the new one.
+4. Licence: GNU LGPL. Code is marked `LGPL-2.1-or-later` (see the README).
+
+**Still open**
+
+1. **Logging default.** The firmware library grants `LOG_REQ` by default and the
+   sketch can deny. Is "granted unless the sketch says otherwise" right?
+2. **Layouts on a schema accept** are kept in memory by ID+type (nothing persists
+   past session end). Fine?
+3. **Station-mode Wi-Fi** (joining a home router) is deferred past v1.
+4. **Names** of the firmware library and the app. The examples use "lev".
+5. **Documentation licence** (for example CC BY-SA 4.0, or the same as the code).

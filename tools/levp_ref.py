@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LGPL-2.1-or-later
 """LEV Protocol (LEVP) v1 - reference codec and test-vector generator.
 
 Pure standard library. This file is the executable companion of
