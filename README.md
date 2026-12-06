@@ -56,4 +56,4 @@ Code in this repository is licensed under the **GNU Lesser General Public
 License, version 2.1 or (at your option) any later version**
 (`LGPL-2.1-or-later`), the same family of terms used by the Arduino and ESP
 cores, so you can link the library into your own sketches. The documentation
-licence is still to be decided.
+(`docs/`) is licensed under **CC BY-SA 4.0**.

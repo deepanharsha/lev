@@ -877,7 +877,7 @@ vectors.
 1. "Retractable" sliders are spring-return sliders (`SPRING` + `rest`).
 2. In POLL mode, INTERRUPT-flagged controls are still pushed immediately.
 3. Rejecting a pushed schema ends the session; reconnecting fetches the new one.
-4. Licence: GNU LGPL. Code is marked `LGPL-2.1-or-later` (see the README).
+4. Licence: code `LGPL-2.1-or-later`, documentation CC BY-SA 4.0 (see the README).
 
 **Still open**
 
@@ -887,4 +887,3 @@ vectors.
    past session end). Fine?
 3. **Station-mode Wi-Fi** (joining a home router) is deferred past v1.
 4. **Names** of the firmware library and the app. The examples use "lev".
-5. **Documentation licence** (for example CC BY-SA 4.0, or the same as the code).
