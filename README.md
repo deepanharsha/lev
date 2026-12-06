@@ -1,2 +1,55 @@
 # lev
-Universal Configurable Mobile Control System For ESP and Arduino Microcontrollers
+
+A configurable mobile control system for **ESP32 and ESP8266** microcontrollers.
+
+Your firmware declares what it can do (buttons, sliders, D-pads, readouts…). The
+phone app draws those controls automatically, you arrange them however you like,
+and drive your project over **Wi-Fi, Bluetooth, or USB Serial**, all through one
+small binary protocol.
+
+> **Status:** early design. The protocol spec is drafted; firmware library and
+> app are not written yet. Standard Arduino boards are out of scope.
+
+## How it works
+
+1. You describe your controls in your sketch.
+2. On connection the microcontroller sends that description (the *schema*) to the app.
+3. The app renders it and lets you arrange the controls during the session.
+4. Button presses, slider moves and sensor values flow both ways.
+5. When you close the app, the layout is thrown away. The microcontroller is the
+   source of truth, so nothing goes stale after you reflash it. Only logs you
+   choose to save are kept.
+
+## Supported hardware
+
+| Chip | Wi-Fi | BLE | Bluetooth Classic | USB Serial |
+|---|:-:|:-:|:-:|:-:|
+| ESP8266 | ✅ | — | — | ✅ |
+| ESP32 | ✅ | ✅ | ✅ | ✅ |
+| ESP32-S2 | ✅ | — | — | ✅ |
+| ESP32-S3 / C3 / C6 | ✅ | ✅ | — | ✅ |
+
+The app targets Android first; iOS is planned for Wi-Fi and BLE (no Classic
+Bluetooth or USB Serial on iOS).
+
+## Documentation
+
+lev is meant to be usable by beginners and bendable by experts, so the docs come
+in two tracks.
+
+| Track | Document | State |
+|---|---|---|
+| Everyone | This README | draft |
+| Expert | [Protocol specification](docs/PROTOCOL.md) | **draft** |
+| Expert | [Reference codec and test vectors](tools/levp_ref.py) | **draft** |
+| Beginner | Getting started (first blink in 10 minutes) | planned |
+| Beginner | Firmware guide, with copy-paste sketches | planned |
+| Beginner | App guide | planned |
+| Beginner | Troubleshooting and FAQ | planned |
+| Expert | Transport details and porting guide | planned |
+| Expert | Custom control types and frames | planned |
+| Contributors | CONTRIBUTING and code of conduct | planned |
+
+## License
+
+To be decided before the first release.
