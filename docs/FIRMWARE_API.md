@@ -128,7 +128,8 @@ public:
   // hooks (plain function pointers; capture-less lambdas convert)
   void onConnect(void (*fn)());
   void onDisconnect(void (*fn)());            // failsafe: stop motors here
-  void onLogRequest(bool (*fn)());            // return true = grant
+  void allowLogging(bool allow);              // default false: logging is denied
+  void onLogRequest(bool (*fn)());            // decide per request (true = grant)
   void onCustomFrame(void (*fn)(uint8_t type, const uint8_t* data, uint8_t len));
   void onError(void (*fn)(uint8_t code));
 
@@ -259,7 +260,7 @@ struct LevConfig {
   uint8_t  maxAuthFailures = 3;
   uint16_t lockoutSeconds  = 30;
   uint16_t batchWindowMs   = 10;    // coalesce STATE changes
-  bool     allowLogging    = true;
+  bool     allowLogging    = false;  // opt in; logging is denied by default
   bool     sendTimestamps  = true;
 };
 ```
@@ -438,9 +439,9 @@ are now applied to `PROTOCOL.md`; 3 is wording only):
 2. **`reset on connect`:** the library clears every control back to its
    `initial` value at the start of each session, so the first `STATE` snapshot is
    well-defined. The spec should state this under 6.5.
-3. **`onLogRequest` semantics:** the spec says "granted by default"; the library
-   also lets a sketch grant/deny per request via the hook. No wire change, just
-   wording.
+3. **Logging default:** denied. A sketch enables it with `allowLogging = true`
+   (config) or `lev.allowLogging(true)`, or decides per request in the
+   `onLogRequest` hook. No wire change.
 
 ## 11. Decisions and open items
 
@@ -453,11 +454,12 @@ are now applied to `PROTOCOL.md`; 3 is wording only):
 4. BLE works with NimBLE-Arduino and with the default Bluedroid stack.
 5. Callbacks are plain function pointers plus an optional context pointer;
    `std::function` is opt-in.
+6. Logging is denied by default; the sketch opts in.
 
 **Still open**
 
-1. Logging granted by default unless the sketch denies it? (also in the spec)
-2. Keep the user's layout by control ID and type when a pushed schema is accepted?
-3. Home-router (station mode) Wi-Fi deferred past v1?
-4. BLE + SPP in one build is Bluedroid-only; acceptable?
-5. Open AP when no passphrase is given (with a warning), or refuse to start?
+1. Keep the user's layout by control ID and type when a pushed schema is accepted?
+2. Home-router (station mode) Wi-Fi deferred past v1?
+3. BLE + SPP in one build is Bluedroid-only; acceptable?
+4. What `useWifiAP()` does when no passphrase is given (open AP with a warning,
+   refuse to start, or open only if a PIN token is set).

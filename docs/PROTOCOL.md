@@ -553,7 +553,7 @@ record. The app and user decide what to record, and files live on the phone.
 * The firmware declares which values may be logged with the `LOGGABLE`
   control flag, and whether logging is allowed at all via `caps.bit0`.
 * The app asks with `LOG_REQ` (ACK_REQ). The MCU answers `LOG_PERM(1)` or
-  `LOG_PERM(0)` (the firmware library default is "grant").
+  `LOG_PERM(0)` (the firmware library default is **deny**; a sketch must opt in).
 * The MCU may send `LOG_PERM` at any time. If it sends `0`, the app MUST stop
   recording immediately and discard any data not yet saved by the user; files
   the user already saved are theirs.
@@ -881,12 +881,11 @@ vectors.
 2. In POLL mode, INTERRUPT-flagged controls are still pushed immediately.
 3. Rejecting a pushed schema ends the session; reconnecting fetches the new one.
 4. Licence: code `LGPL-2.1-or-later`, documentation CC BY-SA 4.0 (see the README).
+5. Logging is **denied by default**; a sketch must opt in (section 12.1).
+6. The project is named **lev — Universal MultiControl**.
 
 **Still open**
 
-1. **Logging default.** The firmware library grants `LOG_REQ` by default and the
-   sketch can deny. Is "granted unless the sketch says otherwise" right?
-2. **Layouts on a schema accept** are kept in memory by ID+type (nothing persists
-   past session end). Fine?
-3. **Station-mode Wi-Fi** (joining a home router) is deferred past v1.
-4. **Names** of the firmware library and the app. The examples use "lev".
+1. **Layouts on a schema accept:** keep in-memory positions by ID and type, or
+   rebuild everything?
+2. **Station-mode Wi-Fi** (joining a home router) is deferred past v1.
