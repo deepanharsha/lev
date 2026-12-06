@@ -1,7 +1,8 @@
 # LEV Firmware Library — API Design (DRAFT)
 
-> **Status:** design proposal, nothing implemented. Names (`LEV`, `Lev*`) are
-> placeholders until the library is named. Everything here must stay consistent
+> **Status:** design proposal, nothing implemented. The project is called
+> **lev — Universal MultiControl** (Arduino/PlatformIO library name `lev`); the
+> C++ prefix `LEV` / `Lev*` is used below. Everything here must stay consistent
 > with the [protocol spec](PROTOCOL.md); where this document needs the spec to
 > change, it says so in [section 10](#10-spec-follow-ups).
 
@@ -140,6 +141,18 @@ public:
 };
 ```
 
+**Wi-Fi credentials** are plain strings in the sketch:
+
+```cpp
+lev.useWifiAP("RoverNet", "abc12345");   // SSID and WPA2 passphrase
+lev.useWifiAP(nullptr, "abc12345");      // default SSID "LEV-xxxx", your passphrase
+```
+
+C++ has no named arguments, so a password-only call passes `nullptr` for the
+SSID. The WPA2 passphrase must be 8–63 characters; a shorter one makes `begin()`
+return `false` and print the reason to the debug stream. Omitting the passphrase
+creates an **open** access point and prints a warning.
+
 ### 4.2 Controls
 
 Every control type shares a base (`LevControl`) with fluent configuration:
@@ -201,7 +214,7 @@ slider.bindPwm(pin);                 // analogWrite(map(value))
 slider.bindServo(servoObj);          // servo.write(value)
 ```
 
-### 4.3 IDs
+### 4.3 IDs and labels
 
 * **Explicit:** `LevSlider pan(lev, 4, "Pan", …)`. Stable across firmware
   changes; use this for anything you want to survive edits.
@@ -209,8 +222,16 @@ slider.bindServo(servoObj);          // servo.write(value)
   at `begin()`. Fine for one `.ino`; the docs warn that global constructor order
   across multiple files is unspecified, so use explicit IDs in multi-file
   projects.
+* Both styles cost the same on the board (the ID is stored once per control and
+  is one byte on the wire), so choose by convenience. Automatic IDs are the
+  default.
 * Duplicate IDs are detected at `begin()`; it returns `false` and prints the
   offender through the debug stream.
+
+* **Labels** accept `const char*` or `F("…")`. On ESP8266 ordinary string
+  literals live in RAM, so the docs recommend `F()` for labels, groups and units
+  there; on ESP32 it makes no difference. The library stores only a pointer and a
+  flash/RAM flag, never a copy.
 
 ### 4.4 Interrupt-driven pushes
 
@@ -309,11 +330,35 @@ public:
 Heap use: none after `begin()`. Wi-Fi, BLE and `String` internals of the
 underlying Arduino cores aside, the library never allocates in `update()`.
 
+### 6.1 Footprint tuning
+
+Because board storage is the priority, the defaults are lean and everything
+optional can be compiled out. Features removed this way are also dropped from the
+`caps` field in `WELCOME`, so the app adapts automatically.
+
+| Macro | Effect |
+|---|---|
+| `LEV_MAX_CONTROLS` (default 32) | Static capacity of registry and dirty flags |
+| `LEV_MAX_FRAME` | Fixes RX/TX buffer sizes at compile time (default 128 on ESP8266, 256 on ESP32) |
+| `LEV_NO_CRC8` | Drops CRC-8 (no lookup table or bit loop) |
+| `LEV_NO_TIMESTAMPS` | No `TS` flag and no time sync |
+| `LEV_NO_LOGGING` | No `LOG_*` messages; `caps.bit0` cleared |
+| `LEV_NO_SCHEMA_PUSH` | No runtime schema changes |
+| `LEV_NO_CUSTOM_FRAMES` | No `0x80–0x9F` hook |
+| `LEV_USE_STD_FUNCTION` | Opt in to `std::function` callbacks (captures allowed, more RAM) |
+
+Design rules that keep the size down: no virtual functions in controls (a type
+tag and `switch` instead; only `LevTransport` is virtual), packed flag bytes, one
+value slot and one callback pointer per control, no heap allocation, schema
+serialised on the fly rather than stored. Initial targets, to be measured once
+implemented: core RAM under about 1.5 KB plus a few tens of bytes per control,
+and core flash under about 12 KB with one transport.
+
 ## 7. Platform conditionals
 
 | Feature | Guard |
 |---|---|
-| `useBLE()` | `CONFIG_BT_ENABLED` and `CONFIG_BT_NIMBLE_ENABLED` (or the NimBLE-Arduino library) |
+| `useBLE()` | `CONFIG_BT_ENABLED`; backend chosen as in 7.1 |
 | `useSPP()` | `CONFIG_BT_CLASSIC_ENABLED` (original ESP32 only) |
 | `useWifiAP()` | `ESP8266` or `ESP32` Wi-Fi |
 | `beginTask()` | `ESP32` |
@@ -323,6 +368,22 @@ On a chip without a feature the call fails at **compile time** with a clear
 `#error`, rather than silently doing nothing (for example `useBLE()` on an
 ESP8266).
 
+### 7.1 BLE backends
+
+`BleTransport` talks to a tiny internal backend interface, with two
+implementations so developers are not forced onto one stack:
+
+| Backend | Selected when | Notes |
+|---|---|---|
+| NimBLE-Arduino | `__has_include(<NimBLEDevice.h>)`, or `LEV_BLE_BACKEND=LEV_BLE_NIMBLE` | Smaller RAM and flash; recommended |
+| Bluedroid (built-in ESP32 BLE library) | otherwise, or `LEV_BLE_BACKEND=LEV_BLE_BLUEDROID` | Default if NimBLE is not installed |
+
+Only one is used per build. The wire behaviour is identical. **Caveat to
+verify during implementation:** Classic Bluetooth SPP (`useSPP()`) needs the
+Bluedroid stack, so BLE + SPP together only work with the Bluedroid backend; a
+NimBLE build cannot offer SPP, and the library will raise a compile-time
+`#error` for that combination.
+
 ## 8. Repository layout
 
 ```
@@ -331,7 +392,8 @@ library.json                  PlatformIO manifest
 src/LEV.h                     single public include
 src/core/                     portable engine (frame, cobs, session, registry…)
 src/controls/                 LevSlider, LevToggle, …
-src/transports/               WifiTcp, Ble, Spp, Stream
+src/transports/               WifiTcp, Spp, Stream
+src/transports/ble/           BleTransport, NimBLE and Bluedroid backends
 src/platform/                 ESP8266 / ESP32 glue
 examples/
   01_Blink/
@@ -380,16 +442,22 @@ are now applied to `PROTOCOL.md`; 3 is wording only):
    also lets a sketch grant/deny per request via the hook. No wire change, just
    wording.
 
-## 11. Open questions
+## 11. Decisions and open items
 
-1. **Name** of the library (and the app). The Arduino library registry needs a
-   name and the C++ prefix follows it.
-2. **Default Wi-Fi security.** `useWifiAP()` with no arguments creates an open
-   AP. Alternative: refuse to start without a passphrase, or generate one and
-   print it on the serial monitor. Which is right for hobbyists?
-3. **Automatic IDs:** keep (convenient, with the multi-file warning) or require
-   explicit IDs everywhere (safer, noisier)?
-4. **BLE stack:** require NimBLE-Arduino on ESP32 (small RAM, recommended), or
-   also support the default Bluedroid stack?
-5. **Callbacks:** are plain function pointers acceptable, or do you want
-   `std::function` (captures allowed, but heavier on ESP8266 RAM)?
+**Decided**
+
+1. Name: **lev — Universal MultiControl**; library name `lev`, C++ prefix `LEV`.
+2. Wi-Fi passphrase is passed as a plain string in `useWifiAP()`.
+3. Automatic and explicit IDs both supported (identical cost); storage kept
+   small through the footprint rules in 6.1.
+4. BLE works with NimBLE-Arduino and with the default Bluedroid stack.
+5. Callbacks are plain function pointers plus an optional context pointer;
+   `std::function` is opt-in.
+
+**Still open**
+
+1. Logging granted by default unless the sketch denies it? (also in the spec)
+2. Keep the user's layout by control ID and type when a pushed schema is accepted?
+3. Home-router (station mode) Wi-Fi deferred past v1?
+4. BLE + SPP in one build is Bluedroid-only; acceptable?
+5. Open AP when no passphrase is given (with a warning), or refuse to start?

@@ -1,4 +1,4 @@
-# lev
+# lev — Universal MultiControl
 
 A configurable mobile control system for **ESP32 and ESP8266** microcontrollers.
 
