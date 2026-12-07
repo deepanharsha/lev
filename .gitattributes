@@ -1,0 +1,5 @@
+# Language statistics on GitHub: headers are C++ here, and the generated test
+# vectors are data, not source.
+*.h linguist-language=C++
+*.inc linguist-language=C++
+test/vectors.inc linguist-generated=true
