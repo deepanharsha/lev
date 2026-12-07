@@ -1,6 +1,10 @@
 # lev — Universal MultiControl
 
-A configurable mobile control system for **ESP32 and ESP8266** microcontrollers.
+lev is a configurable mobile control system for **ESP32 and ESP8266** microcontrollers.
+
+It's simple. It's a library on the firmware on your Microcontroller. The firmware communicates with a mobile app, which can take control of the device.  
+It currently uses Bluetooth Classic/BLE/Wi-Fi or USB Serial.
+lev is meant to be a lightweight, beginner friendly tool as well as a maximum performance, readily adaptable tool for advanced developers.
 
 Your firmware declares what it can do (buttons, sliders, D-pads, readouts…). The
 phone app draws those controls automatically, you arrange them however you like,
@@ -66,11 +70,25 @@ make embedded-flags   # compiles the core with -fno-exceptions -fno-rtti -Os
 `tools/levp_ref.py` is the reference codec. It generates `test/vectors.inc`, so
 the C++ and Python implementations are checked against the same bytes.
 
+## Questions
+
+1. **Why not Arduino Boards?**  
+Ans: Arduino boards (like the UNO and Nano) do not support wireless protocols out of the box, and usually require a seperate bluetooth/wifi module to communicate wirelessly.
+      You may say, "well at least it can be compatible with the modules". Not really, the basic Arduino Boards like the UNO or nano have far less computing power than ESP32 boards.
+   We reccommend the ESP32-WROOM32 boards which are dirt cheap if you find them in the right place, the boards need not be original. If you can afford it, go for the S3. As the S3 has far more RAM and flash, which will give you a lot of overhead while running lev.
+
+
+
+
 ## License
 
-Code in this repository is licensed under the **GNU Lesser General Public
-License, version 2.1**, the same family of terms used by the Arduino and ESP
-cores, so you can link the library into your own sketches. The documentation
-(`docs/`) is licensed under **CC BY-SA 4.0**.
+Code in this repository is licensed under the [**GNU Lesser General Public
+License, version 2.1**](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html#SEC1), the same family of terms used by the Arduino and ESP
+cores, so you can link the library into your own sketches. 
 
-Made by: Harsha Deepan
+The documentation
+(`docs/`) is licensed under **CC BY-SA 4.0**:  
+<a href="https://github.com/deepanharsha/lev/tree/6d9ab2a83ae14fb0f5d1c23e604581c250125b65/docs">The Documentation of lev</a> © 2026 by <a href="https://github.com/deepanharsha">Harsha Deepan</a> is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+
+
+Made with ❤️ by Harsha Deepan.
