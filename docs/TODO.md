@@ -1,0 +1,67 @@
+# lev — TODO and known risks
+
+A running list of deferred work and things to re-check, for future contributors
+(and future us). Move items to issues once the repository has a tracker.
+
+## Deferred past v1
+
+- [ ] **Station-mode Wi-Fi** (ESP joins the home router): needs mDNS discovery
+      (`lev-xxxx.local`) on Android and iOS, a way to provision router
+      credentials (hardcoded or a setup page), and a plan for routers with client
+      isolation. Likely API: `useWifiStation(ssid, pass)`. No protocol change.
+- [ ] **WebSocket transport**, if browser or web clients are ever wanted.
+- [ ] **Encryption at the lev layer.** Today the token is sent in clear
+      (PROTOCOL.md section 16).
+- [ ] **Multiple simultaneous controllers.**
+- [ ] **Standard Arduino boards**: out of scope by decision; revisit only if
+      the protocol core proves small enough.
+
+## Decisions to revisit if they cause trouble
+
+- [ ] **Layout kept by ID and type on schema accept.** Automatic IDs shift when a
+      control is inserted mid-sketch, so a kept layout can attach to the wrong
+      control. Mitigation so far: docs recommend explicit IDs for sketches that
+      push schemas. If it bites, fall back to a full rebuild.
+- [ ] **Open AP allowed when a token is set.** Check this does not confuse
+      beginners, and consider a louder serial warning.
+- [ ] **Logging denied by default.** Make sure the "how to enable logging" docs
+      are easy to find.
+
+## Verify during implementation
+
+- [ ] **BLE + SPP together** need the Bluedroid stack; confirm against current
+      ESP32 Arduino core versions and measure the RAM and flash cost. Also
+      confirm the compile-time guard for NimBLE + SPP.
+- [ ] **Both BLE backends** (NimBLE-Arduino and Bluedroid) behave identically
+      for MTU, notify throttling and reconnects.
+- [ ] **Footprint targets** (core RAM under about 1.5 KB, flash under about
+      12 KB per transport) are estimates; measure on ESP8266 and ESP32 and
+      adjust 6.1 of FIRMWARE_API.md.
+- [ ] **ESP8266 UART FIFO** is 128 bytes; test USB Serial at 115200 with a busy
+      `loop()` and document safe limits.
+- [ ] **Auto-reset on serial open** (DTR/RTS) for common USB bridges: retry
+      timing in PROTOCOL.md 14.5.
+- [ ] **Provisional BLE UUIDs** become final when the spec is frozen at v1.0.
+- [ ] **Android 10+ Wi-Fi binding** (`WifiNetworkSpecifier`) and iOS
+      `NEHotspotConfiguration` flows, including the no-internet prompts.
+- [ ] **SPP pairing UX**: the phone must be paired in system settings first;
+      check how the pairing prompt looks across Android versions.
+
+## Documentation to write
+
+- [ ] Getting started (first button in 10 minutes)
+- [ ] Firmware guide and cookbook (one page per control)
+- [ ] App guide
+- [ ] Troubleshooting and FAQ
+- [ ] Transport details and porting guide
+- [ ] Custom control types and frames
+- [ ] CONTRIBUTING and code of conduct
+
+## Code to write
+
+- [ ] Portable core with host-side tests against `tools/levp_ref.py` vectors
+      (add a `--json` export mode to the script)
+- [ ] Frame-parser fuzz test
+- [ ] Transports: Wi-Fi TCP, BLE (two backends), SPP, Stream
+- [ ] Library manifests (`library.properties`, `library.json`) and CI builds
+- [ ] The mobile app (architecture not yet designed)

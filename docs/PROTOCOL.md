@@ -622,8 +622,9 @@ user documentation.
 ### 14.2 Wi-Fi (SoftAP + TCP)
 
 * The ESP runs its own access point. Default SSID `LEV-` + last 2 MAC bytes in
-  hex (e.g. `LEV-34A5`); WPA2 passphrase set in firmware (≥ 8 characters). An
-  open AP is possible but discouraged.
+  hex (e.g. `LEV-34A5`); WPA2 passphrase set in firmware (8-63 characters). An
+  open AP is allowed only when a PIN token is also set (6.4); the firmware
+  library enforces this.
 * TCP server on port **7600** at the default AP address `192.168.4.1`. One
   client at a time; enable `TCP_NODELAY` and TCP keepalive.
 * Raw TCP carries LEVP unmodified (WebSocket is out of scope for v1).
@@ -883,9 +884,11 @@ vectors.
 4. Licence: code `LGPL-2.1-or-later`, documentation CC BY-SA 4.0 (see the README).
 5. Logging is **denied by default**; a sketch must opt in (section 12.1).
 6. The project is named **lev — Universal MultiControl**.
+7. On a schema accept the app keeps in-memory positions by control ID and type;
+   to be revisited if it causes trouble (see `TODO.md`).
+8. Station-mode Wi-Fi is deferred past v1 (tracked in `TODO.md`).
+9. An open access point requires a PIN token (section 14.2).
 
 **Still open**
 
-1. **Layouts on a schema accept:** keep in-memory positions by ID and type, or
-   rebuild everything?
-2. **Station-mode Wi-Fi** (joining a home router) is deferred past v1.
+None at the protocol level. Deferred and future work is tracked in [TODO.md](TODO.md).

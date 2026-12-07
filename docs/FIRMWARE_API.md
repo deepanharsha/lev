@@ -152,7 +152,10 @@ lev.useWifiAP(nullptr, "abc12345");      // default SSID "LEV-xxxx", your passph
 C++ has no named arguments, so a password-only call passes `nullptr` for the
 SSID. The WPA2 passphrase must be 8–63 characters; a shorter one makes `begin()`
 return `false` and print the reason to the debug stream. Omitting the passphrase
-creates an **open** access point and prints a warning.
+creates an **open** access point, which the library only allows if a PIN token is
+set with `setToken()`. With neither, `begin()` returns `false` and prints a clear
+message (so the shortest working Wi-Fi sketch is `setToken("1234")` plus
+`useWifiAP()`).
 
 ### 4.2 Controls
 
@@ -455,11 +458,10 @@ are now applied to `PROTOCOL.md`; 3 is wording only):
 5. Callbacks are plain function pointers plus an optional context pointer;
    `std::function` is opt-in.
 6. Logging is denied by default; the sketch opts in.
+7. BLE + SPP in one build is Bluedroid-only (accepted; SPP needs system pairing).
+8. An open access point requires a PIN token; with neither, `begin()` fails.
 
 **Still open**
 
-1. Keep the user's layout by control ID and type when a pushed schema is accepted?
-2. Home-router (station mode) Wi-Fi deferred past v1?
-3. BLE + SPP in one build is Bluedroid-only; acceptable?
-4. What `useWifiAP()` does when no passphrase is given (open AP with a warning,
-   refuse to start, or open only if a PIN token is set).
+None at the design level. Verification items and deferred work are in
+[TODO.md](TODO.md).

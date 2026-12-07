@@ -49,6 +49,7 @@ in two tracks.
 | Beginner | Troubleshooting and FAQ | planned |
 | Expert | Transport details and porting guide | planned |
 | Expert | Custom control types and frames | planned |
+| Contributors | [TODO and known risks](docs/TODO.md) | **draft** |
 | Contributors | CONTRIBUTING and code of conduct | planned |
 
 ## License
