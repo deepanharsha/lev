@@ -136,8 +136,16 @@ and checksum) a side will accept. Allowed range 64–1024. It is announced by th
 app in `HELLO` and by the MCU in `WELCOME`; each sender MUST NOT exceed the
 other side's value. Recommended defaults: **128** on ESP8266, **256** on ESP32.
 
-A receiver sizes its buffer to `max_frame + ⌈max_frame / 254⌉ + 1`. A frame that
-overflows is discarded; the receiver then waits for the next `0x00`.
+A receiver that decodes COBS while the bytes arrive (the reference core does)
+needs only `max_frame` bytes of buffer; one that stores the encoded frame first
+needs `max_frame + ⌈max_frame / 254⌉ + 1`. A sender needs `max_frame +
+⌊max_frame / 254⌋ + 2` bytes to build a frame in place (one reserved byte in
+front for the COBS code, one for the delimiter). A frame that overflows is
+discarded; the receiver then waits for the next `0x00`.
+
+A decoder MUST accept both valid COBS encodings of a payload whose length is a
+multiple of 254 and ends in a full block (with or without a trailing `0x01`
+code). The reference encoder emits the shorter form.
 
 Messages longer than one frame (the schema, a large state snapshot) use the
 MORE flag (below). Every single `(id, value)` entry MUST fit inside one frame.
@@ -683,8 +691,8 @@ stream is LEVP unmodified. Android only.
 | Item | ESP8266 | ESP32 |
 |---|---|---|
 | `max_frame` | 128 | 256 |
-| RX buffer | ~134 B | ~262 B |
-| TX buffer | ~134 B | ~262 B |
+| RX buffer (decode on the fly) | 128 B | 256 B |
+| TX buffer (build in place) | 130 B | 258 B |
 | Schema storage | generated on the fly, labels in flash | same |
 | Dynamic allocation in the hot path | none | none |
 

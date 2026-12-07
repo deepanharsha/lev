@@ -1,0 +1,39 @@
+# lev host-side build: unit tests for the portable core (src/core).
+# Needs only a C++11 compiler and python3 (for regenerating vectors).
+
+CXX      ?= g++
+CXXFLAGS ?= -std=c++11 -Wall -Wextra -Werror -pedantic -g -O1
+SAN      := -fsanitize=address,undefined -fno-sanitize-recover=all
+CORE     := src/core/LevCodec.cpp src/core/LevFrame.cpp
+
+.PHONY: test vectors check-vectors embedded-flags clean
+
+test: build/test_core
+	./build/test_core
+
+build/test_core: test/test_core.cpp test/vectors.inc $(wildcard src/core/*.h) $(CORE)
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) $(SAN) -o $@ test/test_core.cpp $(CORE)
+
+# Regenerate test vectors from the Python reference codec.
+vectors:
+	python3 -I tools/levp_ref.py --export-cpp test/vectors.inc
+
+# Fail if the committed vectors are out of date.
+check-vectors:
+	@python3 -I tools/levp_ref.py --export-cpp build/vectors.check.inc 2>/dev/null || \
+	  (mkdir -p build && python3 -I tools/levp_ref.py --export-cpp build/vectors.check.inc)
+	@diff -q test/vectors.inc build/vectors.check.inc && echo "vectors up to date"
+
+# The core must compile the way it will on a microcontroller: no exceptions,
+# no RTTI, size-optimised, and with the optional parts compiled out.
+embedded-flags:
+	@mkdir -p build
+	$(CXX) -std=c++11 -Wall -Wextra -Werror -Os -fno-exceptions -fno-rtti -c src/core/LevCodec.cpp -o build/LevCodec.o
+	$(CXX) -std=c++11 -Wall -Wextra -Werror -Os -fno-exceptions -fno-rtti -c src/core/LevFrame.cpp -o build/LevFrame.o
+	$(CXX) -std=c++11 -Wall -Wextra -Werror -Os -fno-exceptions -fno-rtti -DLEV_NO_CRC8 -DLEV_MAX_FRAME=128 -c src/core/LevCodec.cpp -o build/LevCodec.nocrc.o
+	$(CXX) -std=c++11 -Wall -Wextra -Werror -Os -fno-exceptions -fno-rtti -DLEV_NO_CRC8 -DLEV_MAX_FRAME=128 -c src/core/LevFrame.cpp -o build/LevFrame.nocrc.o
+	@echo "embedded-style compile OK"
+
+clean:
+	rm -rf build

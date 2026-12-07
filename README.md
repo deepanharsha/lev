@@ -52,6 +52,20 @@ in two tracks.
 | Contributors | [TODO and known risks](docs/TODO.md) | **draft** |
 | Contributors | CONTRIBUTING and code of conduct | planned |
 
+## Development
+
+The portable core in `src/core` builds and tests on any computer with a C++11
+compiler and Python 3:
+
+```
+make test             # unit, fuzz and mutation tests under ASan + UBSan
+make check-vectors    # committed test vectors match tools/levp_ref.py
+make embedded-flags   # compiles the core with -fno-exceptions -fno-rtti -Os
+```
+
+`tools/levp_ref.py` is the reference codec. It generates `test/vectors.inc`, so
+the C++ and Python implementations are checked against the same bytes.
+
 ## License
 
 Code in this repository is licensed under the **GNU Lesser General Public

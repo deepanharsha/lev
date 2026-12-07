@@ -328,7 +328,7 @@ public:
 | `LevControl` base (id, type, flags, label ptr, group, policy, dirty, last-sent) | ~28 B |
 | plus value and callback | ~8–16 B |
 | 50 controls | ~2 KB |
-| RX and TX buffers (ESP8266, `max_frame` 128) | ~2 × 134 B |
+| RX and TX buffers (ESP8266, `max_frame` 128) | 128 B + 130 B |
 | Session state | < 100 B |
 
 Heap use: none after `begin()`. Wi-Fi, BLE and `String` internals of the

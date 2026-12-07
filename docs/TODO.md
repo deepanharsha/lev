@@ -59,9 +59,22 @@ A running list of deferred work and things to re-check, for future contributors
 
 ## Code to write
 
-- [ ] Portable core with host-side tests against `tools/levp_ref.py` vectors
-      (add a `--json` export mode to the script)
-- [ ] Frame-parser fuzz test
+- [x] Core codec (`src/core`): COBS, XOR-8/CRC-8, varint, frame writer and
+      streaming reader, with host tests against the Python vectors, fuzzing and
+      resync tests (`make test`)
+- [ ] Core session layer: handshake and auth lockout, ACK/retransmit and
+      duplicate detection, heartbeat watchdog and failsafe, update modes
+- [ ] Control registry and schema writer (output must match the 92-byte blob in
+      PROTOCOL.md 18.3 byte for byte)
 - [ ] Transports: Wi-Fi TCP, BLE (two backends), SPP, Stream
 - [ ] Library manifests (`library.properties`, `library.json`) and CI builds
 - [ ] The mobile app (architecture not yet designed)
+
+## Tooling notes
+
+- [ ] Add CI (GitHub Actions) running `make test`, `make check-vectors` and
+      `make embedded-flags`.
+- [ ] Add PlatformIO targets and measure real flash/RAM on ESP8266 and ESP32
+      (host object sizes are not representative).
+- [ ] The sanitizer test build was verified with g++ 13 only; clang's sanitizer
+      runtime was not installed in the dev sandbox (plain clang build passes).
