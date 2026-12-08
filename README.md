@@ -85,13 +85,23 @@ Ans: Arduino boards (like the UNO and Nano) do not support wireless protocols ou
 
 ## License
 
-Code in this repository is licensed under the [**GNU Lesser General Public
-License, version 2.1**](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html#SEC1), the same family of terms used by the Arduino and ESP
-cores, so you can link the library into your own sketches. 
+### Software:
 
-The documentation
+#####  lev, the universal configurable portable controller software  
+### Copyright (C) 2026  M Harsha Deepan  
+#### This library is free software; you can redistribute it and/or modify it under the terms of the GNU Lesser General Public License as published by the Free Software Foundation; either version 2.1 of the License, or (at your option) any later version.  
+#### This library is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for more details.  
+#### You should have received a copy of the GNU Lesser General Public License along with this library; if not, write to the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301 USA
+
+For any queries or permissions beyond the scope of this license, you can contact me by [e-Mail](mailto:harshadeepan11@gmail.com).
+
+[**View the GNU Lesser General Public License, Version 2.1**](https://github.com/deepanharsha/lev/blob/0ae15575bff446d95323c1d4a6a0ce65b6088532/LICENSE) included in this library.  
+  
+[**View the GNU Lesser General Public License, version 2.1**](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html#SEC1) at gnu.org
+
+### Documentation:
 (`docs/`) is licensed under **CC BY-SA 4.0**:  
-<a href="https://github.com/deepanharsha/lev/tree/6d9ab2a83ae14fb0f5d1c23e604581c250125b65/docs">The Documentation of lev</a> © 2026 by <a href="https://github.com/deepanharsha">Harsha Deepan</a> is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+<a href="https://github.com/deepanharsha/lev/tree/6d9ab2a83ae14fb0f5d1c23e604581c250125b65/docs">lev Documentation</a> © 2026 by <a href="https://github.com/deepanharsha">M Harsha Deepan</a> is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
 
 
 Made with ❤️ by Harsha Deepan.
