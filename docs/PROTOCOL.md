@@ -162,7 +162,8 @@ MORE flag (below). Every single `(id, value)` entry MUST fit inside one frame.
 * If no ACK arrives within **200 ms** (default), the sender retransmits, up to
   **3 retries**. After that it MUST treat the link as lost.
 * If the receiver sees an ACK_REQ frame whose SEQ equals the last one it
-  processed, it MUST re-send the ACK **without** executing the frame again.
+  processed, it MUST re-send the ACK **without** executing the frame again. The
+  repeated ACK carries the same status and detail as the first.
 * Which frames request ACK:
   * Always: button / toggle / D-pad *state changes*, the *final* value of a drag
     (slider/joystick on release), `SET_MODE`, `LOG_REQ`, `SCHEMA_RESP`.
@@ -292,13 +293,24 @@ where it can (TCP, BLE); on serial it simply waits for another `HELLO`.
 ### 6.4 Authentication
 
 * The token is set in firmware (`token_len` 0–32). If the firmware has no token
-  configured it MUST accept an empty token ("open mode", discouraged).
+  configured ("open mode", discouraged) it accepts any token, including an empty
+  one. Tokens are compared as byte strings, so trailing zero bytes count.
 * Comparison SHOULD be constant-time.
 * After **3 consecutive failures** (counted across all transports) the MCU
-  answers `LOCKED_OUT` for **30 s** (firmware-configurable) and reports the
-  remaining time in `retry_after_s`. A success resets the counter.
+  answers `LOCKED_OUT` for **30 s** (firmware-configurable; a limit of 0 turns
+  the lockout off) and reports the remaining time in `retry_after_s`. The attempt
+  that reaches the limit is itself answered `BAD_TOKEN`; every later `HELLO`,
+  even with the right token, gets `LOCKED_OUT` until the time is up, after which
+  the counter restarts. A success resets the counter.
+* The MCU checks a `HELLO` in this order: version, `BUSY`, lockout, token. A
+  `HELLO` refused with `BUSY` is not a failed attempt, so a second client cannot
+  probe tokens while a session is active.
+* A `HELLO` that cannot be interpreted (wrong magic, `token_len` over 32 or past
+  the end of the body, `max_frame` outside 64–1024) is ignored like line noise.
 * Before `WELCOME(OK)`, the MCU accepts only `HELLO` and answers anything else
-  with `ERROR NOT_AUTHENTICATED`. Before it, the app accepts only `WELCOME`.
+  with `ERROR NOT_AUTHENTICATED`, except `ACK`, `ERROR` and `BYE`, which are never
+  answered so two devices cannot start an error loop. Before it, the app accepts
+  only `WELCOME`.
 * See section 16 for what this does and does not protect.
 
 ### 6.5 Sessions
@@ -311,6 +323,12 @@ where it can (TCP, BLE); on serial it simply waits for another `HELLO`.
   for USB serial, where there is no "connect" event).
 * If no `HELLO` arrives within **5 s** of a TCP or BLE connection, the MCU
   closes it. On serial there is no timeout.
+* The MCU's `SEQ` counter restarts at 0 with every `WELCOME`.
+* After `WELCOME(OK)` and the schema, the MCU waits **5 s** (firmware-configurable)
+  for `SCHEMA_RESP`. If it does not arrive, the MCU sends `BYE(timeout)` and ends
+  the session. Until the initial `SCHEMA_RESP` is accepted, `EVENT`, `POLL`,
+  `SET_MODE` and `LOG_REQ` are refused with `ACK(NOT_AUTHENTICATED)` (when an ACK
+  was requested); `HEARTBEAT`, `TIME_REQ`, `SCHEMA_REQ` and `BYE` are served.
 * When the session ends for any reason (BYE, link lost, new HELLO), the MCU
   runs the failsafe in section 10.3.
 * At the start of each session every control returns to its declared initial
@@ -457,6 +475,13 @@ fits (sliders and joystick updates are commonly batched).
 BUTTON semantics are firmware-defined: act on DOWN (instant), on UP (a click),
 or both. HOLD_BUTTON differs only in that it is a DEADMAN control.
 
+An `EVENT` frame is processed entry by entry. An entry the firmware refuses (for
+example `OUT_OF_RANGE` or a read-only control) does not stop the entries after
+it; the `ACK` carries the first error. An entry with an unknown ID cannot be
+skipped, because its size is unknown, so processing stops there and the `ACK`
+carries `UNKNOWN_CONTROL`; entries before it have already been applied. A
+truncated entry ends processing with `ACK(BAD_FRAME)`.
+
 ### 8.2 STATE (MCU → app)
 
 Used for the initial snapshot, for change pushes, for periodic updates, and as
@@ -541,9 +566,13 @@ example when a mode switch changes the available controls. Requires
 3. **Accept** → app sends `SCHEMA_RESP(rev, 1)`; the MCU replies with a full
    `STATE` snapshot and the app rebuilds the UI live. The app SHOULD keep the
    user's in-memory positions for controls whose ID and type are unchanged.
-4. **Reject** → app sends `SCHEMA_RESP(rev, 0)` then `BYE` and drops the
-   connection. Because the firmware is the source of truth, a
-   fresh connection receives the new schema, so reject means "end this session".
+4. **Reject** → app sends `SCHEMA_RESP(rev, 0)`. The MCU answers with `ACK`, then
+   `BYE(schema rejected)`, and ends the session (closing the transport where it
+   can). Because the firmware is the source of truth, a fresh connection receives
+   the new schema, so reject means "end this session".
+5. If no `SCHEMA_RESP` arrives within the timeout (6.5), the MCU sends
+   `BYE(timeout)` and ends the session. An answer carrying a stale `rev` is
+   refused with `ACK(BAD_FRAME)` and the MCU keeps waiting.
 
 The same `SCHEMA_RESP` is also sent for the initial schema; there, reject means
 the app could not use it (for example an unsupported `blob_format`) and the MCU

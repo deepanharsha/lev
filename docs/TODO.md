@@ -62,8 +62,10 @@ A running list of deferred work and things to re-check, for future contributors
 - [x] Core codec (`src/core`): COBS, XOR-8/CRC-8, varint, frame writer and
       streaming reader, with host tests against the Python vectors, fuzzing and
       resync tests (`make test`)
-- [ ] Core session layer: handshake and auth lockout, ACK/retransmit and
-      duplicate detection, heartbeat watchdog and failsafe, update modes
+- [x] Core session engine (`src/core/LevSession`): handshake, auth lockout,
+      duplicate ACK handling, heartbeat watchdog and failsafe, update modes,
+      schema push, chunking, logging permission, time sync; tested with a
+      simulated app and fake clock (`make test`)
 - [ ] Control registry and schema writer (output must match the 92-byte blob in
       PROTOCOL.md 18.3 byte for byte)
 - [ ] Transports: Wi-Fi TCP, BLE (two backends), SPP, Stream
@@ -78,3 +80,14 @@ A running list of deferred work and things to re-check, for future contributors
       (host object sizes are not representative).
 - [ ] The sanitizer test build was verified with g++ 13 only; clang's sanitizer
       runtime was not installed in the dev sandbox (plain clang build passes).
+- [ ] **Outbound retransmission.** The session never originates an ACK_REQ frame
+      yet, so only duplicate handling for incoming frames exists. Needed once
+      firmware sends custom frames with ACK_REQ (PROTOCOL.md 4.5).
+- [ ] **No limit on SCHEMA_REQ replies.** A client can ask for the schema in a
+      loop; consider rate limiting.
+- [ ] **STATE batching and update policy** (`period`, `min_interval`,
+      INTERRUPT bypass) belong to the registry layer, not the session engine;
+      the engine only exposes `sendState()`, `maxStateBody()` and `pollMode()`.
+- [ ] **Spec 10.3 oddity.** A schema push runs the sketch's `onDisconnect` hook
+      although the session continues. Implemented as written; reconsider if
+      sketch authors find it surprising.

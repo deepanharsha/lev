@@ -321,6 +321,32 @@ public:
   once through a hash; on connect it runs again, streaming chunks to the
   transport.
 
+### 5.1 Session engine and its hooks (implemented)
+
+`src/core/LevSession` implements the protocol side of the diagram above (frames,
+handshake, auth and lockout, ACK and duplicate handling, heartbeat watchdog,
+poll and broadcast modes, schema and snapshot streaming, logging permission, time
+sync, custom frames). It has no idea what a "slider" is. Everything it needs from
+the rest of the firmware is passed in one `LevHooks` struct of plain function
+pointers, which the control registry and the Arduino adapters will fill in:
+
+| Hook | Provided by |
+|---|---|
+| `millis`, `write`, `closeLink` | transport adapter |
+| `schemaRev`, `schemaSize`, `schemaRead` | schema writer (streams the schema from the registry) |
+| `controlValueLen`, `applyEvent` | registry (event dispatch, range checks, callbacks) |
+| `stateFill` | registry (full snapshot, resumable, respects the frame size) |
+| `deadmanActive`, `releaseDeadman` | registry (held buttons, sticks, spring sliders) |
+| `logPermission`, `onConnect`, `onDisconnect`, `customFrame` | sketch hooks |
+
+A `LevShared` struct carries the lockout counter and the one-session-at-a-time
+flag across transports. The layers above call `sendState()` for change pushes
+(which must respect `pollMode()`), `pushSchema()` after a schema change and
+`close()` to end a session. Because the engine only sees these hooks, the whole
+protocol is tested on a PC with a fake clock and a simulated app
+(`test/test_session.cpp`), including a byte-for-byte match with the Python
+reference for the handshake.
+
 ## 6. Memory budget
 
 | Item | Approx. size |
