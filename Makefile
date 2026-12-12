@@ -4,13 +4,14 @@
 CXX      ?= g++
 CXXFLAGS ?= -std=c++11 -Wall -Wextra -Werror -pedantic -g -O1
 SAN      := -fsanitize=address,undefined -fno-sanitize-recover=all
-CORE     := src/core/LevCodec.cpp src/core/LevFrame.cpp src/core/LevSession.cpp
+CORE     := src/core/LevCodec.cpp src/core/LevFrame.cpp src/core/LevSession.cpp src/core/LevRegistry.cpp
 
 .PHONY: test vectors check-vectors embedded-flags clean
 
-test: build/test_core build/test_session
+test: build/test_core build/test_session build/test_registry
 	./build/test_core
 	./build/test_session
+	./build/test_registry
 
 build/test_core: test/test_core.cpp test/vectors.inc $(wildcard src/core/*.h) $(CORE)
 	@mkdir -p build
@@ -19,6 +20,10 @@ build/test_core: test/test_core.cpp test/vectors.inc $(wildcard src/core/*.h) $(
 build/test_session: test/test_session.cpp test/vectors.inc $(wildcard src/core/*.h) $(CORE)
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) $(SAN) -o $@ test/test_session.cpp $(CORE)
+
+build/test_registry: test/test_registry.cpp test/vectors.inc $(wildcard src/core/*.h) $(CORE)
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) $(SAN) -o $@ test/test_registry.cpp $(CORE)
 
 # Regenerate test vectors from the Python reference codec.
 vectors:
@@ -40,6 +45,8 @@ embedded-flags:
 	$(CXX) -std=c++11 -Wall -Wextra -Werror -Os -fno-exceptions -fno-rtti -DLEV_NO_CRC8 -DLEV_MAX_FRAME=128 -c src/core/LevCodec.cpp -o build/LevCodec.nocrc.o
 	$(CXX) -std=c++11 -Wall -Wextra -Werror -Os -fno-exceptions -fno-rtti -DLEV_NO_CRC8 -DLEV_MAX_FRAME=128 -c src/core/LevFrame.cpp -o build/LevFrame.nocrc.o
 	$(CXX) -std=c++11 -Wall -Wextra -Werror -Os -fno-exceptions -fno-rtti -DLEV_NO_CRC8 -DLEV_MAX_FRAME=128 -c src/core/LevSession.cpp -o build/LevSession.nocrc.o
+	$(CXX) -std=c++11 -Wall -Wextra -Werror -Os -fno-exceptions -fno-rtti -c src/core/LevRegistry.cpp -o build/LevRegistry.o
+	$(CXX) -std=c++11 -Wall -Wextra -Werror -Os -fno-exceptions -fno-rtti -DLEV_NO_CRC8 -DLEV_MAX_FRAME=128 -c src/core/LevRegistry.cpp -o build/LevRegistry.nocrc.o
 	@echo "embedded-style compile OK"
 
 clean:

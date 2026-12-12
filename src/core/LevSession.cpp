@@ -43,6 +43,7 @@ void levSessionConfigDefaults(LevSessionConfig* c) {
   c->lockoutSeconds = 30;
   c->helloTimeoutMs = 5000;
   c->schemaRespTimeoutMs = 5000;
+  c->schemaReqMinMs = 1000;
   c->caps = LEV_CAP_POLL | LEV_CAP_SCHEMA_PUSH;
 }
 
@@ -80,11 +81,14 @@ void LevSession::init(const LevSessionConfig* cfg, const LevHooks* hooks, LevSha
   linkIsUp_ = false;
   linkUpAt_ = 0;
   schemaSentAt_ = 0;
+  haveSchemaReq_ = false;
+  lastSchemaReqAt_ = 0;
   lastRx_ = 0;
   seq_ = 0;
   chkNow_ = LEV_CHK_XOR8;
   txMax_ = LEV_MAX_FRAME;
   pollMode_ = false;
+  haveSchemaReq_ = false;
   pollInterval_ = 0;
   haveAck_ = false;
   ackSeq_ = 0;
@@ -258,6 +262,7 @@ void LevSession::endSession(bool sendBye, uint8_t reason) {
   pushPending_ = false;
   shared_->ownerActive = false;
   pollMode_ = false;
+  haveSchemaReq_ = false;
   haveAck_ = false;
   chkNow_ = LEV_CHK_XOR8;
   txMax_ = LEV_MAX_FRAME;
@@ -353,13 +358,20 @@ void LevSession::handlePayload(const uint8_t* p, uint16_t n) {
     case LEV_T_SCHEMA_RESP:
       handleSchemaResp(f);
       return;
-    case LEV_T_SCHEMA_REQ:
+    case LEV_T_SCHEMA_REQ: {
+      // A schema is the largest thing we send: do not let a client make us
+      // stream it in a loop. Repeats inside the limit are dropped silently.
+      const uint32_t t = now();
+      if (haveSchemaReq_ && cfg_.schemaReqMinMs && !elapsed(t, lastSchemaReqAt_, cfg_.schemaReqMinMs)) return;
+      haveSchemaReq_ = true;
+      lastSchemaReqAt_ = t;
       if (state_ == LEV_ST_READY && !pushPending_) {
         pushPending_ = true;  // the app will answer the resent schema
-        schemaSentAt_ = now();
+        schemaSentAt_ = t;
       }
       sendSchema();
       return;
+    }
     case LEV_T_ACK:
     case LEV_T_ERROR:
       return;  // nothing to do: the MCU originates no ACK_REQ frames yet
@@ -504,6 +516,7 @@ void LevSession::handleHello(const LevFrame& f) {
   state_ = LEV_ST_AWAIT_SCHEMA;
   pushPending_ = false;
   pollMode_ = false;
+  haveSchemaReq_ = false;
   haveAck_ = false;
   lastRx_ = t;
   schemaSentAt_ = t;
@@ -583,6 +596,7 @@ void LevSession::handleSetMode(const LevFrame& f) {
   uint16_t interval = (uint16_t)(f.body[1] | (f.body[2] << 8));
   if (mode == LEV_MODE_BROADCAST) {
     pollMode_ = false;
+  haveSchemaReq_ = false;
     finishAck(f, LEV_S_OK);
   } else if (mode == LEV_MODE_POLL && (cfg_.caps & LEV_CAP_POLL)) {
     uint8_t status = LEV_S_OK;

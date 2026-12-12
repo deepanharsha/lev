@@ -351,9 +351,8 @@ reference for the handshake.
 
 | Item | Approx. size |
 |---|---|
-| `LevControl` base (id, type, flags, label ptr, group, policy, dirty, last-sent) | ~28 B |
-| plus value and callback | ~8–16 B |
-| 50 controls | ~2 KB |
+| `LevControl` (everything: id, type, flags, label ptr, group, policy, dirty, last-sent, value, parameters, callback) | ~60 B estimated on a 32-bit MCU (96 B measured on a 64-bit host) |
+| 50 controls | ~3 KB |
 | RX and TX buffers (ESP8266, `max_frame` 128) | 128 B + 130 B |
 | Session state | < 100 B |
 
@@ -381,7 +380,8 @@ Design rules that keep the size down: no virtual functions in controls (a type
 tag and `switch` instead; only `LevTransport` is virtual), packed flag bytes, one
 value slot and one callback pointer per control, no heap allocation, schema
 serialised on the fly rather than stored. Initial targets, to be measured once
-implemented: core RAM under about 1.5 KB plus a few tens of bytes per control,
+implemented: core RAM under about 1.5 KB plus about 60 bytes per control (measured on real
+boards later),
 and core flash under about 12 KB with one transport.
 
 ## 7. Platform conditionals
@@ -465,9 +465,12 @@ are now applied to `PROTOCOL.md`; 3 is wording only):
    at compile time. With the declaration style above it is generated on the fly
    from the control registry, and `schema_rev` is a hash computed at `begin()`.
    Same wire format, different storage; the spec text should say so.
-2. **`reset on connect`:** the library clears every control back to its
-   `initial` value at the start of each session, so the first `STATE` snapshot is
-   well-defined. The spec should state this under 6.5.
+2. **No reset on connect (corrected).** An earlier draft said the library
+   resets every control to its initial value when a session starts. That is wrong
+   for a source-of-truth design (a servo would jump when the app connects). Values
+   persist in firmware; the first `STATE` snapshot reports the current values, and
+   held controls are at rest because the failsafe already ran. `PROTOCOL.md` 6.5
+   says so.
 3. **Logging default:** denied. A sketch enables it with `allowLogging = true`
    (config) or `lev.allowLogging(true)`, or decides per request in the
    `onLogRequest` hook. No wire change.

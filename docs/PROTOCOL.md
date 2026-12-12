@@ -331,8 +331,13 @@ where it can (TCP, BLE); on serial it simply waits for another `HELLO`.
   was requested); `HEARTBEAT`, `TIME_REQ`, `SCHEMA_REQ` and `BYE` are served.
 * When the session ends for any reason (BYE, link lost, new HELLO), the MCU
   runs the failsafe in section 10.3.
-* At the start of each session every control returns to its declared initial
-  value, so the first `STATE` snapshot is well defined.
+* Control values are **not** reset when a session starts: the firmware is the
+  source of truth, so a new connection must see what the device is doing now (a
+  servo must not jump to a default because someone opened the app). The first
+  `STATE` snapshot reports the current values. Held (DEADMAN / spring) controls
+  are already at rest because the failsafe ran when the previous session ended.
+* The MCU answers `SCHEMA_REQ` at most once per second (default); repeats inside
+  that window are ignored silently. The limit restarts with every session.
 
 ---
 

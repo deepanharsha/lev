@@ -69,6 +69,7 @@ struct LevSessionConfig {
   uint16_t lockoutSeconds;      // lockout length (30)
   uint16_t helloTimeoutMs;      // close a link with no HELLO after this long; 0 = never (serial)
   uint16_t schemaRespTimeoutMs; // end the session if SCHEMA_RESP is missing (5000)
+  uint16_t schemaReqMinMs;      // ignore SCHEMA_REQ repeats closer than this (1000); 0 = no limit
   uint16_t caps;                // LEV_CAP_* bits announced in WELCOME
   const uint8_t* token;         // PIN / token; NULL or tokenLen 0 = open mode
   uint8_t tokenLen;             // 0..32
@@ -198,6 +199,8 @@ class LevSession {
   bool linkIsUp_;
   uint32_t linkUpAt_;
   uint32_t schemaSentAt_;
+  bool haveSchemaReq_;
+  uint32_t lastSchemaReqAt_;
   uint32_t lastRx_;
   uint8_t seq_;
   uint8_t chkNow_;         // checksum mode currently in force

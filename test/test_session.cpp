@@ -852,6 +852,43 @@ static void testSchemaFlow() {
   CHECK(r.s.ready() && r.rx[r.nrx - 1].type == LEV_T_STATE);
 }
 
+static void testSchemaReqRateLimit() {
+  uint32_t clk = 10000;
+  rigInit(g_a, &clk, 0);
+  Rig& r = g_a;
+  connect(r);
+  appSend(r, LEV_T_SCHEMA_REQ, 1, 0, 0);
+  collect(r);
+  CHECK(r.nrx == 1 && r.rx[0].type == LEV_T_SCHEMA);
+  sendSchemaResp(r, true, 2);
+  collect(r);
+  // Repeats inside the limit are dropped without an answer.
+  clk += 999;
+  appSend(r, LEV_T_SCHEMA_REQ, 3, 0, 0);
+  collect(r);
+  CHECK(r.nrx == 0);
+  clk += 1;
+  appSend(r, LEV_T_SCHEMA_REQ, 4, 0, 0);
+  collect(r);
+  CHECK(r.nrx == 1 && r.rx[0].type == LEV_T_SCHEMA);
+  sendSchemaResp(r, true, 5);
+  collect(r);
+  // The limit starts afresh with every session.
+  r.s.linkDown();
+  connect(r);
+  appSend(r, LEV_T_SCHEMA_REQ, 1, 0, 0);
+  collect(r);
+  CHECK(r.nrx == 1 && r.rx[0].type == LEV_T_SCHEMA);
+  // 0 turns the limit off.
+  rigInit(g_b, &clk, 0);
+  g_b.cfg.schemaReqMinMs = 0;
+  connect(g_b);
+  appSend(g_b, LEV_T_SCHEMA_REQ, 1, 0, 0);
+  appSend(g_b, LEV_T_SCHEMA_REQ, 2, 0, 0);
+  collect(g_b);
+  CHECK(g_b.nrx == 2);
+}
+
 static void testSchemaPush() {
   uint32_t clk = 0;
   rigInit(g_a, &clk, 0);
@@ -1103,6 +1140,7 @@ int main() {
     {"session end and reset", testSessionEnd},
     {"schema accept, reject, timeout", testSchemaFlow},
     {"schema push", testSchemaPush},
+    {"schema request rate limit", testSchemaReqRateLimit},
     {"chunking to the peer's frame size", testChunking},
     {"hello timeout", testTimeouts},
     {"write failures", testTxFailure},

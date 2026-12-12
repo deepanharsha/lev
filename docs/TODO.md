@@ -83,11 +83,14 @@ A running list of deferred work and things to re-check, for future contributors
 - [ ] **Outbound retransmission.** The session never originates an ACK_REQ frame
       yet, so only duplicate handling for incoming frames exists. Needed once
       firmware sends custom frames with ACK_REQ (PROTOCOL.md 4.5).
-- [ ] **No limit on SCHEMA_REQ replies.** A client can ask for the schema in a
-      loop; consider rate limiting.
-- [ ] **STATE batching and update policy** (`period`, `min_interval`,
-      INTERRUPT bypass) belong to the registry layer, not the session engine;
-      the engine only exposes `sendState()`, `maxStateBody()` and `pollMode()`.
+- [x] SCHEMA_REQ is rate limited (`schemaReqMinMs`, default 1000 ms).
+- [x] STATE batching and update policy (`period`, `min_interval`, INTERRUPT
+      bypass, batch window) live in `LevRegistry::flush()`, with tests.
+- [ ] **Registry.** Text readouts (vtype 5, strings) are not supported yet.
+      `LevRegistry` is not thread-safe: on ESP32 with several tasks, call `set()`
+      from the task that runs `update()`, or use the `setFromISR()` variants
+      (single-word flag plus value; a torn multi-byte value is possible on
+      8-bit-atomic assumptions, check on real hardware).
 - [ ] **Spec 10.3 oddity.** A schema push runs the sketch's `onDisconnect` hook
       although the session continues. Implemented as written; reconsider if
       sketch authors find it surprising.
