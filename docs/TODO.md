@@ -73,7 +73,15 @@ A running list of deferred work and things to re-check, for future contributors
 - [x] Wi-Fi AP + TCP transport (`src/LevWifi.h`), only syntax-checked against
       stand-in headers (`make arduino-stubs`); never run on a real ESP. An open AP
       without a token is refused by `Lev::begin()`.
-- [ ] Transports still to write: BLE (NimBLE and Bluedroid), SPP.
+- [x] BLE: stack-independent logic (`src/LevBleLink.h`: RX ring, MTU-3 chunking,
+      connection/MTU state) is host-tested. The two backends in `src/LevBle.h`
+      (NimBLE-Arduino, Bluedroid) are **written from memory of the library APIs
+      and have never been compiled**, not even against stubs. Expect fixes on
+      first build. Known open points: NimBLE 1.x vs 2.x callback signatures (both
+      provided), `getPeerDevices()`/`disconnect` in NimBLE, arduino-esp32 3.x
+      changes to BLE classes, default `LEV-xxxx` name from the MAC, ring buffer
+      is single-producer/single-consumer with `volatile` only (check on dual core).
+- [ ] Transport still to write: Classic Bluetooth SPP.
       Not compiled against the real ESP cores yet (the sandbox has none).
 - [ ] Arduino helpers: `bindPin`, `bindPwm`, `bindServo`; default `uid` from the MAC.
 - [ ] Library manifests (`library.properties`, `library.json`) and CI builds

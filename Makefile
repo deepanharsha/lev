@@ -8,11 +8,12 @@ CORE     := src/core/LevCodec.cpp src/core/LevFrame.cpp src/core/LevSession.cpp 
 
 .PHONY: arduino-stubs test vectors check-vectors embedded-flags clean
 
-test: build/test_core build/test_session build/test_registry build/test_lev
+test: build/test_core build/test_session build/test_registry build/test_lev build/test_ble
 	./build/test_core
 	./build/test_session
 	./build/test_registry
 	./build/test_lev
+	./build/test_ble
 
 build/test_core: test/test_core.cpp test/vectors.inc $(wildcard src/core/*.h) $(CORE)
 	@mkdir -p build
@@ -29,6 +30,10 @@ build/test_registry: test/test_registry.cpp test/vectors.inc $(wildcard src/core
 build/test_lev: test/test_lev.cpp src/Lev.cpp src/Lev.h src/LevTransport.h $(wildcard src/core/*.h) $(CORE)
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) $(SAN) -o $@ test/test_lev.cpp src/Lev.cpp $(CORE)
+
+build/test_ble: test/test_ble.cpp src/LevBleLink.h src/LevTransport.h
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) $(SAN) -o $@ test/test_ble.cpp
 
 # Regenerate test vectors from the Python reference codec.
 vectors:
