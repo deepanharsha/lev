@@ -19,7 +19,7 @@ inline void putStr(uint8_t*& p, const char* s, uint8_t maxLen) {
   uint8_t n = 0;
   if (s) while (s[n] && n < maxLen) n++;
   *p++ = n;
-  memcpy(p, s, n);
+  if (n) memcpy(p, s, n);
   p += n;
 }
 // Wrap-safe "has `span` ms passed since `since`".
@@ -505,7 +505,8 @@ void LevSession::handleHello(const LevFrame& f) {
   put16(q, cfg_.caps);
   put32(q, t);
   *q++ = cfg_.uidLen;
-  memcpy(q, cfg_.uid, cfg_.uidLen);
+  if (cfg_.uidLen && cfg_.uid) memcpy(q, cfg_.uid, cfg_.uidLen);
+  else if (cfg_.uidLen) memset(q, 0, cfg_.uidLen);
   q += cfg_.uidLen;
   putStr(q, cfg_.fwVersion, kFwMax);
   putStr(q, cfg_.deviceName, kNameMax);

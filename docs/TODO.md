@@ -68,7 +68,11 @@ A running list of deferred work and things to re-check, for future contributors
       simulated app and fake clock (`make test`)
 - [x] Control registry and schema writer (output matches the 92-byte blob in
       PROTOCOL.md 18.3 byte for byte, tested)
-- [ ] Transports: Wi-Fi TCP, BLE (two backends), SPP, Stream
+- [x] `Lev` facade (`src/Lev.h`) and `LevTransport` interface, USB Serial/Stream
+      transport; host-tested with a fake transport (`test/test_lev.cpp`).
+- [ ] Transports still to write: Wi-Fi AP + TCP, BLE (NimBLE and Bluedroid), SPP.
+      Not compiled against the real ESP cores yet (the sandbox has none).
+- [ ] Arduino helpers: `bindPin`, `bindPwm`, `bindServo`; default `uid` from the MAC.
 - [ ] Library manifests (`library.properties`, `library.json`) and CI builds
 - [ ] The mobile app (architecture not yet designed)
 
