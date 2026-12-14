@@ -6,7 +6,7 @@ CXXFLAGS ?= -std=c++11 -Wall -Wextra -Werror -pedantic -g -O1
 SAN      := -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE     := src/core/LevCodec.cpp src/core/LevFrame.cpp src/core/LevSession.cpp src/core/LevRegistry.cpp
 
-.PHONY: test vectors check-vectors embedded-flags clean
+.PHONY: arduino-stubs test vectors check-vectors embedded-flags clean
 
 test: build/test_core build/test_session build/test_registry build/test_lev
 	./build/test_core
@@ -53,7 +53,14 @@ embedded-flags:
 	$(CXX) -std=c++11 -Wall -Wextra -Werror -Os -fno-exceptions -fno-rtti -c src/core/LevRegistry.cpp -o build/LevRegistry.o
 	$(CXX) -std=c++11 -Wall -Wextra -Werror -Os -fno-exceptions -fno-rtti -DLEV_NO_CRC8 -DLEV_MAX_FRAME=128 -c src/core/LevRegistry.cpp -o build/LevRegistry.nocrc.o
 	$(CXX) -std=c++11 -Wall -Wextra -Werror -Os -fno-exceptions -fno-rtti -c src/Lev.cpp -o build/Lev.o
+	$(MAKE) arduino-stubs
 	@echo "embedded-style compile OK"
+
+# Syntax-check the Arduino-only headers against stand-in libraries.
+arduino-stubs:
+	@mkdir -p build
+	$(CXX) -std=c++11 -Wall -Wextra -Werror -fsyntax-only -DESP32 -Itest/stubs test/stubs/wifi_check.cpp
+	$(CXX) -std=c++11 -Wall -Wextra -Werror -fsyntax-only -DESP8266 -Itest/stubs test/stubs/wifi_check.cpp
 
 clean:
 	rm -rf build

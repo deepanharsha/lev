@@ -22,13 +22,13 @@ static uint32_t g_clock = 1000;
 static uint32_t fakeMillis() { return g_clock; }
 
 struct Fake : public LevTransport {
-  bool up, wire, beginOk;
+  bool up, wire, beginOk, openLink;
   uint8_t rxq[2048];
   int rxHead, rxTail;
   struct { uint8_t type, body[300]; uint16_t n; } fr[32];
   int nfr;
   int disconnects;
-  Fake() : up(false), wire(false), beginOk(true), rxHead(0), rxTail(0), nfr(0), disconnects(0) {}
+  Fake() : up(false), wire(false), beginOk(true), openLink(false), rxHead(0), rxTail(0), nfr(0), disconnects(0) {}
   bool begin() { return beginOk; }
   bool connected() { return up; }
   int read() { return rxHead < rxTail ? rxq[rxHead++] : -1; }
@@ -46,6 +46,7 @@ struct Fake : public LevTransport {
   }
   void disconnect() { disconnects++; up = false; }
   bool isWire() const { return wire; }
+  bool isOpenLink() const { return openLink; }
 
   void send(uint8_t type, uint8_t seq, const uint8_t* body, uint16_t n, bool ack = false) {
     uint8_t buf[LEV_COBS_BUF(LEV_FRAME_ABSOLUTE_MAX)];
@@ -178,6 +179,21 @@ static void testTwoTransportsOneSession() {
   CHECK(b.fr[0].body[0] == LEV_W_BUSY);
 }
 
+static void testOpenLinkNeedsToken() {
+  Lev a;
+  Fake t;
+  t.openLink = true;
+  LevButton b(a, "B");
+  a.use(t).clock(fakeMillis);
+  CHECK(!a.begin() && a.error() != NULL);
+  Lev c;
+  Fake u;
+  u.openLink = true;
+  LevButton b2(c, "B");
+  c.token("1234").use(u).clock(fakeMillis);
+  CHECK(c.begin());
+}
+
 static void testWireNoHelloTimeout() {
   Lev lev;
   Fake t;
@@ -260,6 +276,7 @@ int main() {
   testWrongToken();
   testBeginErrors();
   testTwoTransportsOneSession();
+  testOpenLinkNeedsToken();
   testWireNoHelloTimeout();
   testLoggingDeniedByDefault();
   testSchemaChanged();

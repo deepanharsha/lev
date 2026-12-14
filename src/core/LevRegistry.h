@@ -34,6 +34,7 @@ class LevRegistry {
   // runtime (ids assigned earlier stay stable). Returns false and sets error().
   bool begin();
   const char* error() const { return error_; }
+  void setError(const char* msg) { error_ = msg; }  // for layers above (Lev)
   uint16_t errorId() const { return errorId_; }
 
   // Schema (PROTOCOL.md 7.2), serialised on the fly.

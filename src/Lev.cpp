@@ -72,6 +72,12 @@ bool Lev::begin() {
   if (nSlots_ == 0) return false;
   levSharedInit(&shared_);
   for (uint8_t i = 0; i < nSlots_; i++) {
+    if (slots_[i].t->isOpenLink() && !tokenLen_) {
+      setError("open Wi-Fi access point needs a token: call token(\"...\")");
+      return false;
+    }
+  }
+  for (uint8_t i = 0; i < nSlots_; i++) {
     Slot& s = slots_[i];
     s.lev = this;
     s.up = false;

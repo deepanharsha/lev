@@ -24,6 +24,9 @@ class LevTransport {
   // True for a plain wire: there is no "client connected" moment, so the
   // library does not time out a missing HELLO.
   virtual bool isWire() const { return false; }
+  // True if anyone in radio range can connect (open Wi-Fi AP). Lev::begin()
+  // refuses to start such a link without a token (PROTOCOL.md 6.4).
+  virtual bool isOpenLink() const { return false; }
 };
 
 // USB Serial / UART: wraps anything with Arduino's Stream interface

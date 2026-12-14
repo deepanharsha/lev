@@ -70,7 +70,10 @@ A running list of deferred work and things to re-check, for future contributors
       PROTOCOL.md 18.3 byte for byte, tested)
 - [x] `Lev` facade (`src/Lev.h`) and `LevTransport` interface, USB Serial/Stream
       transport; host-tested with a fake transport (`test/test_lev.cpp`).
-- [ ] Transports still to write: Wi-Fi AP + TCP, BLE (NimBLE and Bluedroid), SPP.
+- [x] Wi-Fi AP + TCP transport (`src/LevWifi.h`), only syntax-checked against
+      stand-in headers (`make arduino-stubs`); never run on a real ESP. An open AP
+      without a token is refused by `Lev::begin()`.
+- [ ] Transports still to write: BLE (NimBLE and Bluedroid), SPP.
       Not compiled against the real ESP cores yet (the sandbox has none).
 - [ ] Arduino helpers: `bindPin`, `bindPwm`, `bindServo`; default `uid` from the MAC.
 - [ ] Library manifests (`library.properties`, `library.json`) and CI builds
