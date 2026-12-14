@@ -66,16 +66,17 @@ A running list of deferred work and things to re-check, for future contributors
       duplicate ACK handling, heartbeat watchdog and failsafe, update modes,
       schema push, chunking, logging permission, time sync; tested with a
       simulated app and fake clock (`make test`)
-- [ ] Control registry and schema writer (output must match the 92-byte blob in
-      PROTOCOL.md 18.3 byte for byte)
+- [x] Control registry and schema writer (output matches the 92-byte blob in
+      PROTOCOL.md 18.3 byte for byte, tested)
 - [ ] Transports: Wi-Fi TCP, BLE (two backends), SPP, Stream
 - [ ] Library manifests (`library.properties`, `library.json`) and CI builds
 - [ ] The mobile app (architecture not yet designed)
 
 ## Tooling notes
 
-- [ ] Add CI (GitHub Actions) running `make test`, `make check-vectors` and
-      `make embedded-flags`.
+- [x] CI (`.github/workflows/ci.yml`) runs `make test`, `make embedded-flags`,
+      `make check-vectors`, the Python self-test and a clang build. Not yet
+      observed running on GitHub: check the Actions tab after the first push.
 - [ ] Add PlatformIO targets and measure real flash/RAM on ESP8266 and ESP32
       (host object sizes are not representative).
 - [ ] The sanitizer test build was verified with g++ 13 only; clang's sanitizer
