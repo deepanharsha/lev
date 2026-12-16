@@ -1,0 +1,11 @@
+{
+  "name": "lev",
+  "version": "0.1.0",
+  "description": "Universal MultiControl: control ESP32 and ESP8266 projects from a phone.",
+  "keywords": ["esp32", "esp8266", "remote", "control", "ble", "wifi", "mobile"],
+  "repository": { "type": "git", "url": "https://github.com/deepanharsha/lev" },
+  "license": "LGPL-2.1-or-later",
+  "frameworks": "arduino",
+  "platforms": ["espressif32", "espressif8266"],
+  "build": { "srcDir": "src" }
+}

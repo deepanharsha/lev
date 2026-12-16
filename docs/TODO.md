@@ -83,7 +83,14 @@ A running list of deferred work and things to re-check, for future contributors
       is single-producer/single-consumer with `volatile` only (check on dual core).
 - [ ] Transport still to write: Classic Bluetooth SPP.
       Not compiled against the real ESP cores yet (the sandbox has none).
-- [ ] Arduino helpers: `bindPin`, `bindPwm`, `bindServo`; default `uid` from the MAC.
+- [x] `src/LEV.h` umbrella include, `levBindPin` / `levBindPwm` (`src/LevBind.h`),
+      two examples, `library.properties`, `library.json`. All only syntax-checked
+      against stand-in Arduino headers (`make arduino-stubs`); never built in the
+      Arduino IDE or PlatformIO. Example 02 uses `analogWrite`, which arduino-esp32
+      2.x lacks (3.x and ESP8266 have it).
+- [ ] Servo helper (`bindServo`, depends on ESP32Servo vs Servo per core), default
+      `uid` from the MAC, more examples (joystick, BLE, D-pad), Arduino Library
+      Manager submission checks (`arduino-lint`).
 - [ ] Library manifests (`library.properties`, `library.json`) and CI builds
 - [ ] The mobile app (architecture not yet designed)
 

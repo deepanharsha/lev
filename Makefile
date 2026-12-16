@@ -66,6 +66,11 @@ arduino-stubs:
 	@mkdir -p build
 	$(CXX) -std=c++11 -Wall -Wextra -Werror -fsyntax-only -DESP32 -Itest/stubs test/stubs/wifi_check.cpp
 	$(CXX) -std=c++11 -Wall -Wextra -Werror -fsyntax-only -DESP8266 -Itest/stubs test/stubs/wifi_check.cpp
+	@for ex in examples/*/*.ino; do \
+	  echo "syntax check $$ex"; \
+	  $(CXX) -std=c++11 -Wall -Wextra -Werror -fsyntax-only -x c++ -include Arduino.h -DARDUINO=10800 -DESP32 -Itest/stubs -Isrc $$ex || exit 1; \
+	done
+	$(CXX) -std=c++11 -Wall -Wextra -Werror -fsyntax-only -DARDUINO=10800 -DESP8266 -Itest/stubs -Isrc src/Lev.cpp
 
 clean:
 	rm -rf build
