@@ -55,6 +55,7 @@ in two tracks.
 | Contributor / expert | [Firmware library API design](docs/FIRMWARE_API.md) | **draft** |
 | Beginner | [Controls cookbook](docs/CONTROLS.md) and [examples](examples) | **draft** |
 | Beginner | App guide | planned |
+| Contributor | [Android app design](docs/APP_DESIGN.md) and [Play release checklist](docs/PLAY_RELEASE.md) | **draft** |
 | Beginner | [Troubleshooting and FAQ](docs/TROUBLESHOOTING.md) | **draft** |
 | Expert | Transport details and porting guide | planned |
 | Expert | Custom control types and frames | planned |
