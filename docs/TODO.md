@@ -81,7 +81,8 @@ A running list of deferred work and things to re-check, for future contributors
       provided), `getPeerDevices()`/`disconnect` in NimBLE, arduino-esp32 3.x
       changes to BLE classes, default `LEV-xxxx` name from the MAC, ring buffer
       is single-producer/single-consumer with `volatile` only (check on dual core).
-- [ ] Transport still to write: Classic Bluetooth SPP.
+- [x] Classic Bluetooth SPP transport (`src/LevSpp.h`), syntax-checked against a
+      stand-in only; never run. Pairing prompt behaviour on phones is unverified.
       Not compiled against the real ESP cores yet (the sandbox has none).
 - [x] `src/LEV.h` umbrella include, `levBindPin` / `levBindPwm` (`src/LevBind.h`),
       two examples, `library.properties`, `library.json`. All only syntax-checked
