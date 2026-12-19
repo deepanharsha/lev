@@ -14,8 +14,10 @@ phone app draws those controls automatically, you arrange them however you like,
 and drive your project over **Wi-Fi, Bluetooth, or USB Serial**, all through one
 small binary protocol.
 
-> **Status:** early design. The protocol spec is drafted; firmware library and
-> app are not written yet. Standard Arduino boards are out of scope.
+> **Status:** early development. The protocol spec is drafted and the firmware
+> library is written and tested on a computer, but it has **not been run on real
+> boards yet** and the Android app is **not written yet**. Standard Arduino boards
+> are out of scope.
 
 ## How it works
 
@@ -49,15 +51,15 @@ in two tracks.
 | Everyone | This README | draft |
 | Expert | [Protocol specification](docs/PROTOCOL.md) | **draft** |
 | Expert | [Reference codec and test vectors](tools/levp_ref.py) | **draft** |
-| Beginner | Getting started (first blink in 10 minutes) | planned |
+| Beginner | [Getting started](docs/GETTING_STARTED.md) | **draft** |
 | Contributor / expert | [Firmware library API design](docs/FIRMWARE_API.md) | **draft** |
-| Beginner | Firmware guide, with copy-paste sketches | planned |
+| Beginner | [Controls cookbook](docs/CONTROLS.md) and [examples](examples) | **draft** |
 | Beginner | App guide | planned |
-| Beginner | Troubleshooting and FAQ | planned |
+| Beginner | [Troubleshooting and FAQ](docs/TROUBLESHOOTING.md) | **draft** |
 | Expert | Transport details and porting guide | planned |
 | Expert | Custom control types and frames | planned |
 | Contributors | [TODO and known risks](docs/TODO.md) | **draft** |
-| Contributors | CONTRIBUTING and code of conduct | planned |
+| Contributors | [CONTRIBUTING](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), [security](SECURITY.md), [releasing](docs/RELEASING.md), [changelog](CHANGELOG.md) | **draft** |
 
 ## Development
 
@@ -68,6 +70,7 @@ compiler and Python 3:
 make test             # unit, fuzz and mutation tests under ASan + UBSan
 make check-vectors    # committed test vectors match tools/levp_ref.py
 make embedded-flags   # compiles the core with -fno-exceptions -fno-rtti -Os
+make arduino-stubs    # syntax-checks Arduino-only headers and examples
 ```
 
 `tools/levp_ref.py` is the reference codec. It generates `test/vectors.inc`, so

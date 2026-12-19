@@ -67,9 +67,9 @@ void Lev::hClose(void* c) { ((Slot*)c)->t->disconnect(); }
 
 bool Lev::begin() {
   if (started_) return true;
-  if (!clock_) return false;
+  if (!clock_) { setError("no clock: call clock(fn) (automatic on Arduino)"); return false; }
   if (!LevRegistry::begin()) return false;
-  if (nSlots_ == 0) return false;
+  if (nSlots_ == 0) { setError("no transport: call use(...) before begin()"); return false; }
   levSharedInit(&shared_);
   for (uint8_t i = 0; i < nSlots_; i++) {
     if (slots_[i].t->isOpenLink() && !tokenLen_) {

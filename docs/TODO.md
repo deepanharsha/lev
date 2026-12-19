@@ -118,3 +118,5 @@ A running list of deferred work and things to re-check, for future contributors
 - [ ] **Spec 10.3 oddity.** A schema push runs the sketch's `onDisconnect` hook
       although the session continues. Implemented as written; reconsider if
       sketch authors find it surprising.
+
+- [ ] `LEV_USE_STD_FUNCTION` (capturing lambdas as callbacks) is designed in FIRMWARE_API.md but not implemented.

@@ -138,7 +138,7 @@ static void testBeginErrors() {
   Lev a;  // no transport
   LevButton ba(a, "B");
   a.clock(fakeMillis);
-  CHECK(!a.begin());
+  CHECK(!a.begin() && a.error() != NULL);
 
   Lev b;  // duplicate ids
   Fake t;
