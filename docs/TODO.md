@@ -120,3 +120,4 @@ A running list of deferred work and things to re-check, for future contributors
       sketch authors find it surprising.
 
 - [ ] `LEV_USE_STD_FUNCTION` (capturing lambdas as callbacks) is designed in FIRMWARE_API.md but not implemented.
+- [x] `tools/lev_client.py` (CLI stand-in for the app) and `tools/lev_sim.cpp`; end-to-end test in CI (`make test-client`). Serial and TCP modes of the client are untested (no board, no pyserial here).

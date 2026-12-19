@@ -6,7 +6,7 @@ CXXFLAGS ?= -std=c++11 -Wall -Wextra -Werror -pedantic -g -O1
 SAN      := -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE     := src/core/LevCodec.cpp src/core/LevFrame.cpp src/core/LevSession.cpp src/core/LevRegistry.cpp
 
-.PHONY: arduino-stubs test vectors check-vectors embedded-flags clean
+.PHONY: test-client arduino-stubs test vectors check-vectors embedded-flags clean
 
 test: build/test_core build/test_session build/test_registry build/test_lev build/test_ble
 	./build/test_core
@@ -34,6 +34,14 @@ build/test_lev: test/test_lev.cpp src/Lev.cpp src/Lev.h src/LevTransport.h $(wil
 build/test_ble: test/test_ble.cpp src/LevBleLink.h src/LevTransport.h
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) $(SAN) -o $@ test/test_ble.cpp
+
+build/lev_sim: tools/lev_sim.cpp src/Lev.cpp src/Lev.h src/LevTransport.h $(wildcard src/core/*.h) $(CORE)
+	@mkdir -p build
+	$(CXX) -std=c++11 -Wall -Wextra -Werror -pedantic -O1 -g -o $@ tools/lev_sim.cpp src/Lev.cpp $(CORE)
+
+# End to end: the Python client drives the real firmware code through a pipe.
+test-client: build/lev_sim tools/lev_client.py
+	python3 test/test_client.py
 
 # Regenerate test vectors from the Python reference codec.
 vectors:

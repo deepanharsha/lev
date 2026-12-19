@@ -128,7 +128,28 @@ value, so a motor stops without any extra code. Ordinary buttons, toggles and
 plain sliders keep their value. If you need your own "emergency stop" actions,
 register `lev.onDisconnect(myFunction)`.
 
-## 6. Where to go next
+## 6. Testing without the app: `lev_client.py`
+
+`tools/lev_client.py` is a command-line stand-in for the phone app. It needs
+Python 3 (and `pip install pyserial` for USB). With your board flashed:
+
+```
+python3 tools/lev_client.py --serial COM5 --pin 1234          # Windows; /dev/ttyUSB0 on Linux
+python3 tools/lev_client.py --tcp 192.168.4.1 --pin 1234      # after joining the board's Wi-Fi
+```
+
+Then type `list` (shows the controls), `set light on`, `set pan 45`, `tap beep`,
+`state`, `help`. Close the serial monitor first: only one program can use the port.
+
+Without any board, `make test-client` runs the same client against `lev_sim`,
+the real firmware library compiled for your computer
+(`python3 tools/lev_client.py --exec build/lev_sim --pin 1234`). It is how the
+library is tested end to end, and a good way to learn the commands.
+
+Status: the simulator path is tested in CI; the USB and Wi-Fi paths have never
+been tried against a real board.
+
+## 7. Where to go next
 
 * [CONTROLS.md](CONTROLS.md): every control and option.
 * [TROUBLESHOOTING.md](TROUBLESHOOTING.md): when something does not work.
