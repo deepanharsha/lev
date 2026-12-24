@@ -74,7 +74,8 @@ class TcpLink:
 class ExecLink:
     """Runs a simulator that speaks LEVP on stdin/stdout."""
 
-    def __init__(self, argv):
+    def __init__(self, argv, trickle=0):
+        self.trickle = trickle  # test aid: send N bytes at a time with a pause, like a slow link
         self.p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         self.q = queue.Queue()
         threading.Thread(target=self._pump, daemon=True).start()
@@ -97,6 +98,12 @@ class ExecLink:
         return d
 
     def write(self, b):
+        if self.trickle:
+            for i in range(0, len(b), self.trickle):
+                self.p.stdin.write(b[i:i + self.trickle])
+                self.p.stdin.flush()
+                time.sleep(0.002)
+            return
         self.p.stdin.write(b)
         self.p.stdin.flush()
 
@@ -496,6 +503,7 @@ def main():
     ap.add_argument("--baud", type=int, default=115200)
     ap.add_argument("--port", type=int, default=7600, help="TCP port (default 7600)")
     ap.add_argument("--pin", default="", help="the token set with lev.token(...)")
+    ap.add_argument("--trickle", type=int, default=0, help=argparse.SUPPRESS)
     ap.add_argument("-c", "--commands", help="run these ';'-separated commands and exit")
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args()
@@ -506,7 +514,7 @@ def main():
     elif a.tcp:
         link = TcpLink(a.tcp, a.port)
     else:
-        link = ExecLink(a.exec.split())
+        link = ExecLink(a.exec.split(), a.trickle)
     cl = Client(link, a.pin, a.verbose)
     cl.connect()
     print("connected to %s" % cl.welcome["name"])

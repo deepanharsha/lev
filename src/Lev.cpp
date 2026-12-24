@@ -22,14 +22,15 @@ Lev::Lev()
 Lev& Lev::token(const char* t) {
   size_t n = t ? strlen(t) : 0;
   if (n > sizeof(token_)) n = sizeof(token_);
-  memcpy(token_, t, n);
+  if (n) memcpy(token_, t, n);
   tokenLen_ = (uint8_t)n;
   return *this;
 }
 
 Lev& Lev::uid(const uint8_t* id, uint8_t len) {
   if (len > sizeof(uid_)) len = sizeof(uid_);
-  memcpy(uid_, id, len);
+  if (id && len) memcpy(uid_, id, len);
+  else len = 0;
   uidLen_ = len;
   return *this;
 }

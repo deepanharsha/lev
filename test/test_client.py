@@ -8,9 +8,9 @@ failed = 0
 checks = 0
 
 
-def run(pin, commands, expect_fail=False):
+def run(pin, commands, extra=()):
     p = subprocess.run([sys.executable, "tools/lev_client.py", "--exec", "build/lev_sim", "--pin", pin,
-                        "-c", commands], capture_output=True, text=True, timeout=60)
+                        *extra, "-c", commands], capture_output=True, text=True, timeout=60)
     return p.returncode, p.stdout, p.stderr
 
 
@@ -60,6 +60,12 @@ check(rc == 0 and "Battery" in out, "poll mode works")
 # 6. wrong PIN
 rc, out, err = run("0000", "list")
 check(rc != 0 and "BAD_TOKEN" in (out + err), "wrong PIN refused: " + out + err)
+
+# 6b. a slow link: bytes arrive one at a time (like BLE chunks or a slow UART)
+rc, out, err = run("1234", "set pan 100; set light on; tap forward", extra=("--trickle", "1"))
+check(rc == 0 and "Pan = 100" in err and "Light on" in err and "Forward HELD" in err, "1-byte trickle: " + err)
+rc, out, err = run("1234", "list", extra=("--trickle", "3"))
+check(rc == 0 and "Battery" in out, "3-byte trickle")
 
 # 7. held control released by the failsafe when the client vanishes
 p = subprocess.Popen([sys.executable, "tools/lev_client.py", "--exec", "build/lev_sim", "--pin", "1234"],

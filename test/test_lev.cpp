@@ -252,6 +252,18 @@ static void testLoggingDeniedByDefault() {
   for (int i = 0; i < u.nfr; i++) if (u.fr[i].type == LEV_T_LOG_PERM) CHECK(u.fr[i].body[0] == 1);
 }
 
+static void testNullConfig() {
+  Lev lev;
+  Fake t;
+  LevButton b(lev, "B");
+  lev.token(NULL).uid(NULL, 6).deviceName("x").use(t).clock(fakeMillis);  // must not crash; open mode
+  CHECK(lev.begin());
+  t.up = true;
+  t.hello("anything");
+  lev.update();
+  CHECK(t.count(LEV_T_WELCOME) == 1 && t.fr[0].body[0] == 0);  // accepted: no token set
+}
+
 static void testSchemaChanged() {
   Lev lev;
   Fake t;
@@ -279,6 +291,7 @@ int main() {
   testOpenLinkNeedsToken();
   testWireNoHelloTimeout();
   testLoggingDeniedByDefault();
+  testNullConfig();
   testSchemaChanged();
   printf("test_lev: %u checks, %u failed\n", g_checks, g_failed);
   return g_failed ? 1 : 0;

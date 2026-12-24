@@ -121,3 +121,4 @@ A running list of deferred work and things to re-check, for future contributors
 
 - [ ] `LEV_USE_STD_FUNCTION` (capturing lambdas as callbacks) is designed in FIRMWARE_API.md but not implemented.
 - [x] `tools/lev_client.py` (CLI stand-in for the app) and `tools/lev_sim.cpp`; end-to-end test in CI (`make test-client`). Serial and TCP modes of the client are untested (no board, no pyserial here).
+- [ ] Verification that needs real toolchains (not possible in the sandbox): 32-bit build (no `-m32` headers here), xtensa/ESP cores, QEMU, code size and RAM on a real chip, timing/latency on real radios. clang-tidy (analyzer + bugprone) is clean after one fix.
