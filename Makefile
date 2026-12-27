@@ -6,7 +6,7 @@ CXXFLAGS ?= -std=c++11 -Wall -Wextra -Werror -pedantic -g -O1
 SAN      := -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE     := src/core/LevCodec.cpp src/core/LevFrame.cpp src/core/LevSession.cpp src/core/LevRegistry.cpp
 
-.PHONY: test-client arduino-stubs test vectors check-vectors embedded-flags clean
+.PHONY: test-kotlin test-client arduino-stubs test vectors check-vectors embedded-flags clean
 
 test: build/test_core build/test_session build/test_registry build/test_lev build/test_ble
 	./build/test_core
@@ -43,15 +43,30 @@ build/lev_sim: tools/lev_sim.cpp src/Lev.cpp src/Lev.h src/LevTransport.h $(wild
 test-client: build/lev_sim tools/lev_client.py
 	python3 test/test_client.py
 
+# Kotlin protocol module (android/protocol). Uses the Kotlin compiler that ships inside
+# Gradle, so no downloads are needed. Set KOTLIN_LIB to a Gradle 'lib' directory if yours is elsewhere.
+KOTLIN_LIB ?= $(firstword $(wildcard /opt/gradle*/lib $(GRADLE_HOME)/lib /usr/share/gradle*/lib))
+KT_CP = $(shell ls $(KOTLIN_LIB)/kotlin-compiler-embeddable-*.jar $(KOTLIN_LIB)/kotlin-stdlib-[0-9]*.jar $(KOTLIN_LIB)/kotlin-script-runtime-*.jar $(KOTLIN_LIB)/kotlin-reflect-*.jar $(KOTLIN_LIB)/kotlin-daemon-embeddable-*.jar $(KOTLIN_LIB)/trove4j*.jar $(KOTLIN_LIB)/annotations-*.jar $(KOTLIN_LIB)/kotlinx-coroutines-core-jvm-*.jar 2>/dev/null | tr '\n' ':')
+KT_STDLIB = $(firstword $(wildcard $(KOTLIN_LIB)/kotlin-stdlib-[0-9]*.jar))
+test-kotlin: build/lev_sim
+	@test -n "$(KT_STDLIB)" || (echo "Kotlin compiler not found: set KOTLIN_LIB to a Gradle lib directory"; exit 1)
+	@rm -rf build/kt && mkdir -p build/kt
+	java -cp "$(KT_CP)" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -cp $(KT_STDLIB) -nowarn \
+	  -d build/kt android/protocol/src/main/kotlin android/protocol/src/test/kotlin
+	java -cp build/kt:$(KT_STDLIB) io.github.deepanharsha.lev.protocol.TestMainKt \
+	  android/protocol/src/test/resources/vectors.tsv build/lev_sim
+
 # Regenerate test vectors from the Python reference codec.
 vectors:
 	python3 -I tools/levp_ref.py --export-cpp test/vectors.inc
+	python3 -I tools/levp_ref.py --export-tsv android/protocol/src/test/resources/vectors.tsv
 
 # Fail if the committed vectors are out of date.
 check-vectors:
 	@python3 -I tools/levp_ref.py --export-cpp build/vectors.check.inc 2>/dev/null || \
 	  (mkdir -p build && python3 -I tools/levp_ref.py --export-cpp build/vectors.check.inc)
 	@diff -q test/vectors.inc build/vectors.check.inc && echo "vectors up to date"
+	@python3 -I tools/levp_ref.py --export-tsv build/vectors.check.tsv >/dev/null && diff -q android/protocol/src/test/resources/vectors.tsv build/vectors.check.tsv && echo "kotlin vectors up to date"
 
 # The core must compile the way it will on a microcontroller: no exceptions,
 # no RTTI, size-optimised, and with the optional parts compiled out.

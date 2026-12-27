@@ -30,3 +30,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Compile and run the tests (no sanitizers)
         run: make test CXX=clang++ SAN=
+
+  kotlin-protocol:
+    name: Kotlin protocol module
+    runs-on: ubuntu-latest
+    # Uses the Kotlin compiler bundled in the runner's Gradle. Written without being able to
+    # run on GitHub, so it is allowed to fail until it has been seen working once.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kotlin tests against vectors and the real firmware simulator
+        run: |
+          GRADLE_BIN="$(readlink -f "$(which gradle)")"
+          make test-kotlin KOTLIN_LIB="$(dirname "$(dirname "$GRADLE_BIN")")/lib"
