@@ -2,8 +2,8 @@
 
 lev is a configurable mobile control system for **ESP32 and ESP8266** microcontrollers.
 
->**lev is Made with AI**  
->**NOT COMPLETELY** but rather partially built with AI.
+> Disclosure: **lev is made with the support of AI to improve user experience.**  
+> Partial Usage of AI Coding enables the UI and UX to be better and documentation to be more extensive. It also enables faster development.
 
 It's simple. It's a library on the firmware on your Microcontroller. The firmware communicates with a mobile app, which can take control of the device.  
 It currently uses Bluetooth Classic/BLE/Wi-Fi or USB Serial.
