@@ -9,7 +9,7 @@
 //                   series from ECHO to the pin, and 2 kOhm from the pin to GND.
 //
 // Talks over USB Serial, so do not print debug text on Serial. Try it without a phone:
-//   python3 tools/lev_client.py --serial COM5 --pin 1234      (then: list, state, set near_below 60)
+//   python3 tools/lev_client.py --serial COM5 --pin 1234      (then: list, state, set 3 60 to move the "Near below" slider)
 #include <LEV.h>
 
 static const int TRIG_PIN = 5;
