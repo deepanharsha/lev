@@ -38,6 +38,11 @@ small binary protocol.
 | ESP32-S2 | ✅ | — | — | ✅ |
 | ESP32-S3 / C3 / C6 | ✅ | ✅ | — | ✅ |
 
+**Tested on real hardware so far:** ESP32-WROOM-32 (board "ESP32 Dev Module", Arduino IDE 2.3.7)
+over USB Serial with `tools/lev_client.py`, using `examples/04_Ultrasonic` (January 2027, by the
+maintainer). Everything else in the table is written but **not yet tested on a real board**:
+Wi-Fi, BLE, Classic Bluetooth, ESP8266 and the S2/S3/C3/C6 variants. Reports are welcome.
+
 The app targets Android first; iOS is planned for Wi-Fi and BLE (no Classic
 Bluetooth or USB Serial on iOS).
 
