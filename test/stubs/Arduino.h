@@ -7,6 +7,8 @@
 enum { OUTPUT = 1, INPUT = 0, HIGH = 1, LOW = 0, LED_BUILTIN = 2, A0 = 17 };
 inline void pinMode(uint8_t, uint8_t) {}
 inline void digitalWrite(uint8_t, uint8_t) {}
+inline void delayMicroseconds(uint32_t) {}
+inline unsigned long pulseIn(uint8_t, uint8_t, unsigned long = 1000000UL) { return 0; }
 inline void analogWrite(uint8_t, int) {}
 inline int analogRead(uint8_t) { return 0; }
 inline uint32_t millis() { return 0; }
