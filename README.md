@@ -15,8 +15,8 @@ and drive your project over **Wi-Fi, Bluetooth, or USB Serial**, all through one
 small binary protocol.
 
 > **Status:** early development. The protocol spec is drafted and the firmware
-> library is written and tested on a computer, but it has **not been run on real
-> boards yet** and the Android app is **not written yet**. Standard Arduino boards
+> library is written and tested on a computer, and has been run on real
+> boards.The Android app is drafted. Standard Arduino boards
 > are out of scope.
 
 ## How it works
@@ -41,10 +41,14 @@ small binary protocol.
 **Tested on real hardware so far:** ESP32-WROOM-32 (board "ESP32 Dev Module", Arduino IDE 2.3.7)
 over USB Serial with `tools/lev_client.py`, using `examples/04_Ultrasonic` (January 2027, by the
 maintainer). Everything else in the table is written but **not yet tested on a real board**:
-Wi-Fi, BLE, Classic Bluetooth, ESP8266 and the S2/S3/C3/C6 variants. Reports are welcome.
+Wi-Fi, BLE, Classic Bluetooth, ESP8266 and the S2/S3/C3/C6 variants. Reports are welcome.  
 
-The app targets Android first; iOS is planned for Wi-Fi and BLE (no Classic
-Bluetooth or USB Serial on iOS).
+> If you want to test on your hardware, clone the repository and upload one of the examples included using Arduino IDE.  
+> you can report by opening an issue - even if no problems exist.
+
+The app targets Android first;   
+iOS is planned (long term) for Wi-Fi and BLE UART (no Classic
+Bluetooth Serial or USB Serial support on iOS).
 
 ## Documentation
 
@@ -90,6 +94,10 @@ Ans: Arduino boards (like the UNO and Nano) do not support wireless protocols ou
       You may say, "well at least it can be compatible with the modules". Not really, the basic Arduino Boards like the UNO or nano have far less computing power than ESP32 boards.
    We reccommend the ESP32-WROOM32 boards which are dirt cheap if you find them in the right place, the boards need not be original. If you can afford it, go for the S3. As the S3 has far more RAM and flash, which will give you a lot of overhead while running lev.
 
+2. **How much space does lev use?**  
+Ans: It depends on your use case and how many libraries you import into the code. lev is a pretty heavy library.  
+      For the Ultrasonic Example, the sketch uses 898.291KB (68% with Default 4MB with spiffs out of 1.31MB) and the global variables use 46KB of dynamic memory (14% out of 327.6KB).  
+      Note: as compiled for the ESP32 Dev Module in Arduino IDE. Partition type: Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)
 
 
 
