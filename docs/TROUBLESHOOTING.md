@@ -71,3 +71,16 @@ reflash. Only logs you save are kept.
 **Is the link encrypted?** No. lev relies on a PIN and on the short range of the
 radio. Do not use it to guard anything where a stranger taking control is
 dangerous. See [SECURITY.md](../SECURITY.md).
+
+## `timeout waiting for WELCOME` / `board ended the session` over USB
+
+Opening a serial port can reset an ESP32 dev board (the USB chip pulses its reset line).
+While it boots it prints text at 115200 baud, and that text has no `0x00` delimiter, so it
+gets glued to the front of the board's first reply and the reply is discarded. The board
+then waits for an answer that never comes and ends the session.
+
+`tools/lev_client.py` now keeps DTR/RTS released, waits 1.5 s after opening, clears what the
+board printed, and repeats HELLO every 1.5 s. If you still see it: close the Serial Monitor
+and the Arduino IDE's port (only one program can hold the port), check the COM number, and
+press the board's EN/RST button once, then run the client again. An app or tool that talks
+LEVP over USB serial must do the same: wait for the boot, drop the pending input, retry HELLO.

@@ -126,6 +126,7 @@ A running list of deferred work and things to re-check, for future contributors
 - [x] Android `:core` module (Kotlin): `Transport` interface, `DemoBoard` (demo mode; schema checked byte-for-byte against the real firmware), `SessionController` + `UiState`; 64 checks (`make test-kotlin`). Still no Android code built here.
 - [ ] UI mockup (browser) to agree on layout: connect screen, identity prompt, control surface (portrait and landscape gamepad), schema-push dialog, logs, demo mode.
 - [ ] Android app: real transports (BLE, Wi-Fi, SPP, USB), foreground service, Compose UI (see docs/APP_DESIGN.md). Needs Android Studio; the maintainer has it installed.
+- [ ] Android USB transport: after opening the port, release DTR/RTS, wait ~1.5 s, drop buffered input, then send HELLO and repeat it every 1.5 s until WELCOME (see TROUBLESHOOTING). Consider a leading 0x00 from the firmware before WELCOME.
 - [ ] App "About" screen with the same no-warranty text, licence and the AI disclosure (also useful for Play review).
 - [ ] Layout keeper: keep control positions by id + type across a schema push (decided, not yet written).
 - [ ] **Beta release** of firmware + app together: see docs/BETA_PLAN.md.
