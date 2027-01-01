@@ -24,7 +24,7 @@ Four Gradle modules, so everything except the Android glue can be tested on a co
 |---|---|---|
 | `:protocol` | Pure Kotlin/JVM: COBS, checksums, frame parser/builder, schema parser, session client state machine (handshake, ACK and retransmit, heartbeat, poll mode). | none |
 | `:core` | Pure Kotlin/JVM: `Transport` interface, `DemoBoard` (demo mode), `SessionController` and `UiState` (the connection as plain data for the UI), user-facing error texts. | none |
-| `:transport` | `Android `Transport` implementations: BLE, Wi-Fi TCP, Bluetooth SPP and USB Serial implementations. A transport is a byte pipe with `connect()`, `send()`, a flow of received bytes and a flow of connection state. | yes |
+| `:transport` | Android `Transport` implementations: BLE, Wi-Fi TCP, Bluetooth SPP and USB Serial. A transport is a byte pipe with `connect()`, `send()`, a flow of received bytes and a flow of connection state. | yes |
 | `:app` | UI (Compose), ViewModels, layout editor, logging, permissions. | yes |
 
 The **protocol module is tested against the same vectors as the firmware**:
