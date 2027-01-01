@@ -17,7 +17,7 @@ and anywhere you represent the project.
 **Enforcement:** maintainers may edit or remove comments, close threads, and
 block people who break these rules. To report a problem, use GitHub's private
 reporting on the repository (see [SECURITY.md](SECURITY.md) for where) or contact
-the maintainer, @deepanharsha, directly. Reports are handled privately.
+the maintainer, [@deepanharsha](https://github.com/deepanharsha), directly. Reports are handled privately.
 
 This is a short statement written for this project. It is inspired by the
 Contributor Covenant; it is not that document.
