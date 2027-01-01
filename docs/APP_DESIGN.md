@@ -18,12 +18,13 @@ implementation starts.
 
 ## 2. Structure
 
-Three Gradle modules, so the protocol can be tested on a computer without a phone:
+Four Gradle modules, so everything except the Android glue can be tested on a computer without a phone:
 
 | Module | Contents | Android dependency |
 |---|---|---|
 | `:protocol` | Pure Kotlin/JVM: COBS, checksums, frame parser/builder, schema parser, session client state machine (handshake, ACK and retransmit, heartbeat, poll mode). | none |
-| `:transport` | `Transport` interface plus BLE, Wi-Fi TCP, Bluetooth SPP and USB Serial implementations. A transport is a byte pipe with `connect()`, `send()`, a flow of received bytes and a flow of connection state. | yes |
+| `:core` | Pure Kotlin/JVM: `Transport` interface, `DemoBoard` (demo mode), `SessionController` and `UiState` (the connection as plain data for the UI), user-facing error texts. | none |
+| `:transport` | `Android `Transport` implementations: BLE, Wi-Fi TCP, Bluetooth SPP and USB Serial implementations. A transport is a byte pipe with `connect()`, `send()`, a flow of received bytes and a flow of connection state. | yes |
 | `:app` | UI (Compose), ViewModels, layout editor, logging, permissions. | yes |
 
 The **protocol module is tested against the same vectors as the firmware**:

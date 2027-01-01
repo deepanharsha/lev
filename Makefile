@@ -52,8 +52,11 @@ test-kotlin: build/lev_sim
 	@test -n "$(KT_STDLIB)" || (echo "Kotlin compiler not found: set KOTLIN_LIB to a Gradle lib directory"; exit 1)
 	@rm -rf build/kt && mkdir -p build/kt
 	java -cp "$(KT_CP)" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -cp $(KT_STDLIB) -nowarn \
-	  -d build/kt android/protocol/src/main/kotlin android/protocol/src/test/kotlin
+	  -d build/kt android/protocol/src/main/kotlin android/protocol/src/test/kotlin \
+	  android/core/src/main/kotlin android/core/src/test/kotlin
 	java -cp build/kt:$(KT_STDLIB) io.github.deepanharsha.lev.protocol.TestMainKt \
+	  android/protocol/src/test/resources/vectors.tsv build/lev_sim
+	java -cp build/kt:$(KT_STDLIB) io.github.deepanharsha.lev.core.CoreTestMainKt \
 	  android/protocol/src/test/resources/vectors.tsv build/lev_sim
 
 # Regenerate test vectors from the Python reference codec.

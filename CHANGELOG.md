@@ -11,6 +11,7 @@ All notable changes are listed here. The format follows
 - Portable core: COBS codec, framing, session engine, control registry, state push engine.
 - `Lev` facade; USB Serial, Wi-Fi access point, BLE (NimBLE and Bluedroid) and Classic Bluetooth SPP transports (the last three never tested on hardware).
 - `levBindPin` / `levBindPwm` helpers, `LEV.h` umbrella header, three examples.
+- Android `:protocol` and `:core` Kotlin modules (protocol client, demo board, session controller), tested with `make test-kotlin`; no app yet.
 - Host tests with AddressSanitizer and UBSan, GitHub Actions CI.
 - Documentation: getting started, controls cookbook, troubleshooting, contributing, security.
 

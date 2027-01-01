@@ -123,5 +123,8 @@ A running list of deferred work and things to re-check, for future contributors
 - [x] `tools/lev_client.py` (CLI stand-in for the app) and `tools/lev_sim.cpp`; end-to-end test in CI (`make test-client`). Serial and TCP modes of the client are untested (no board, no pyserial here).
 - [ ] Verification that needs real toolchains (not possible in the sandbox): 32-bit build (no `-m32` headers here), xtensa/ESP cores, QEMU, code size and RAM on a real chip, timing/latency on real radios. clang-tidy (analyzer + bugprone) is clean after one fix.
 - [x] Android `:protocol` module (Kotlin): COBS, frames, schema parser, `LevClient`; ~330 checks incl. shared vectors and the real firmware via `build/lev_sim` (`make test-kotlin`). Gradle files are written but never run (no network here); the Android SDK is not available, so no Android code can be built in the sandbox.
-- [ ] Android app: transports, foreground service, UI (see docs/APP_DESIGN.md), demo mode.
+- [x] Android `:core` module (Kotlin): `Transport` interface, `DemoBoard` (demo mode; schema checked byte-for-byte against the real firmware), `SessionController` + `UiState`; 64 checks (`make test-kotlin`). Still no Android code built here.
+- [ ] UI mockup (browser) to agree on layout: connect screen, identity prompt, control surface (portrait and landscape gamepad), schema-push dialog, logs, demo mode.
+- [ ] Android app: real transports (BLE, Wi-Fi, SPP, USB), foreground service, Compose UI (see docs/APP_DESIGN.md). Needs Android Studio; the maintainer has it installed.
+- [ ] Layout keeper: keep control positions by id + type across a schema push (decided, not yet written).
 - [ ] **Beta release** of firmware + app together: see docs/BETA_PLAN.md.
