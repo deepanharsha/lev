@@ -3,8 +3,7 @@
 ## Reporting a vulnerability
 
 Please **do not** open a public issue for a security problem. Use GitHub's
-private reporting: *Security → Report a vulnerability* on
-https://github.com/deepanharsha/lev. Give the affected version, what an attacker
+private reporting: *Security → Report a vulnerability* on [Security Advisories](https://github.com/deepanharsha/lev/security/advisories). Give the affected version, what an attacker
 can do, and how to reproduce it. You will get an answer as soon as the
 maintainers can manage; this is a volunteer project, so there is no guaranteed
 response time.
