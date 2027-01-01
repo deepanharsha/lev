@@ -88,6 +88,20 @@ Ans: Arduino boards (like the UNO and Nano) do not support wireless protocols ou
 
 
 
+## No warranty
+
+**lev is provided "AS IS", with NO WARRANTY of any kind**, express or implied,
+including merchantability, fitness for a particular purpose and non-infringement.
+You use it at your own risk. The authors and contributors are not liable for any
+damage, injury or loss arising from its use. This is the plain-words version of the
+disclaimer in the [license](#license) below; the license text is what governs.
+
+lev is a hobby-grade remote control. It has a heartbeat failsafe for held controls, but
+that is **not a safety system**. Do not rely on it to stop anything that can hurt
+someone or something: motors, heaters, mains switching, vehicles, drones, locks.
+Add your own hardware safeguards (emergency stop, current limits, timeouts in your
+own code), and test with the wheels off the ground first.
+
 ## License
 
 ### Software:
