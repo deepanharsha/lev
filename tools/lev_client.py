@@ -31,13 +31,27 @@ STATUS = {0: "OK", 1: "BAD_TOKEN", 2: "VERSION_UNSUPPORTED", 3: "BUSY", 4: "LOCK
 
 
 # ------------------------------------------------------------------ transports
+SETTLE_SECONDS = 1.5  # after opening a serial port, let a board that reset finish booting
+
+
 class SerialLink:
     def __init__(self, port, baud):
         try:
             import serial
         except ImportError:
             sys.exit("USB Serial needs pyserial:  pip install pyserial")
-        self.s = serial.Serial(port, baud, timeout=0.05)
+        # Opening the port can pulse DTR/RTS, which resets most ESP32 dev boards through their
+        # auto-reset circuit. Keep both lines released, then wait for any boot to finish and
+        # throw away what it printed: boot text has no 0x00 delimiter and would otherwise be glued
+        # to the front of the board's first reply (WELCOME) and corrupt it.
+        s = serial.Serial()
+        s.port, s.baudrate, s.timeout = port, baud, 0.05
+        s.dtr = False
+        s.rts = False
+        s.open()
+        self.s = s
+        time.sleep(SETTLE_SECONDS)
+        s.reset_input_buffer()
 
     def read(self):
         return self.s.read(256)
@@ -284,8 +298,18 @@ class Client:
     # -- session
     def connect(self, timeout=8.0):
         hello = b"LEV" + bytes([1, 0]) + struct.pack("<H", 255) + bytes([L.CHK_XOR8, len(self.pin)]) + self.pin
-        self.send(L.T["HELLO"], hello, chk=L.CHK_XOR8)
-        f = self._wait(L.T["WELCOME"], timeout)
+        self.link.write(b"\x00")  # an empty frame: makes the board drop any half-received junk
+        end = time.time() + timeout
+        f = None
+        while f is None and time.time() < end:
+            # HELLO may be lost (board still booting), so ask again every 1.5 s. A new HELLO always
+            # restarts the board's session (PROTOCOL.md 6.5), so repeating it is safe.
+            self.alive = True
+            self.send(L.T["HELLO"], hello, chk=L.CHK_XOR8)
+            f = self._wait(L.T["WELCOME"], min(1.5, max(0.1, end - time.time())), soft=True)
+        if f is None:
+            raise SystemExit("no WELCOME from the board. Is the lev sketch running? Is another program "
+                             "(Serial Monitor, the Arduino IDE) holding the port? Is it the right port?")
         b = f["body"]
         status = b[0]
         if status != 0:
@@ -321,7 +345,7 @@ class Client:
         self.send(L.T["SCHEMA_RESP"], struct.pack("<HB", self.schema_rev, 1), ack=True)
         self.pump(0.5)  # first STATE snapshot arrives right after
 
-    def _wait(self, ftype, timeout):
+    def _wait(self, ftype, timeout, soft=False):
         end = time.time() + timeout
         while time.time() < end:
             f = self.next_frame(0.1)
@@ -330,6 +354,8 @@ class Client:
             if f["type"] == ftype:
                 return f
             self._handle(f)
+        if soft:
+            return None
         raise SystemExit("timeout waiting for %s from the board" % [k for k, v in L.T.items() if v == ftype][0])
 
     def pump(self, seconds):

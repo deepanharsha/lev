@@ -8,8 +8,8 @@ failed = 0
 checks = 0
 
 
-def run(pin, commands, extra=()):
-    p = subprocess.run([sys.executable, "tools/lev_client.py", "--exec", "build/lev_sim", "--pin", pin,
+def run(pin, commands, extra=(), exe="build/lev_sim"):
+    p = subprocess.run([sys.executable, "tools/lev_client.py", "--exec", exe, "--pin", pin,
                         *extra, "-c", commands], capture_output=True, text=True, timeout=60)
     return p.returncode, p.stdout, p.stderr
 
@@ -75,6 +75,21 @@ try:
     check("Forward HELD" in e and "Forward released" in e, "held button released on quit: " + e)
 finally:
     p.kill()
+
+# 8. a board that prints boot text (no 0x00 delimiter) before it starts, as a real ESP32 does
+#    when the serial port opens and resets it; and one that is late enough to miss the first HELLO
+import os
+import tempfile
+
+for label, pre in (("boot text before the reply", 'printf "rst:0x1 (POWERON_RESET)\\nentry 0x400805e4\\n"; '),
+                   ("slow start (first HELLO missed)", 'sleep 2; printf "ets Jun  8 2016\\nready\\n"; ')):
+    with tempfile.TemporaryDirectory() as d:
+        sh = os.path.join(d, "board.sh")
+        with open(sh, "w") as fh:
+            fh.write("#!/bin/sh\n%sexec %s\n" % (pre, os.path.abspath("build/lev_sim")))
+        os.chmod(sh, 0o755)
+        rc, out, err = run("1234", "list; set pan 45; state", exe=sh)
+        check(rc == 0 and "Pan" in out, "handshake survives: %s (rc=%d %r %r)" % (label, rc, out[-200:], err[-200:]))
 
 print("test_client: %d checks, %d failed" % (checks, failed))
 sys.exit(1 if failed else 0)
