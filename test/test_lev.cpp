@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "../src/Lev.h"
+#include "../src/LevMain.h"
 #include "../src/core/LevCodec.h"
 #include "../src/core/LevFrame.h"
 

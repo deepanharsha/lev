@@ -18,6 +18,8 @@ jobs:
         run: make embedded-flags
       - name: Test vectors are up to date
         run: make check-vectors
+      - name: No file names that differ only in case
+        run: make check-names
       - name: End to end, Python client against the real firmware code
         run: make test-client
       - name: Python reference codec self-test

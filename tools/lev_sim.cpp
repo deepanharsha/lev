@@ -9,7 +9,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#include "../src/Lev.h"
+#include "../src/LevMain.h"
 
 struct StdioStream {
   uint8_t buf[512];

@@ -68,7 +68,7 @@ A running list of deferred work and things to re-check, for future contributors
       simulated app and fake clock (`make test`)
 - [x] Control registry and schema writer (output matches the 92-byte blob in
       PROTOCOL.md 18.3 byte for byte, tested)
-- [x] `Lev` facade (`src/Lev.h`) and `LevTransport` interface, USB Serial/Stream
+- [x] `Lev` facade (`src/LevMain.h`) and `LevTransport` interface, USB Serial/Stream
       transport; host-tested with a fake transport (`test/test_lev.cpp`).
 - [x] Wi-Fi AP + TCP transport (`src/LevWifi.h`), only syntax-checked against
       stand-in headers (`make arduino-stubs`); never run on a real ESP. An open AP

@@ -6,7 +6,7 @@ CXXFLAGS ?= -std=c++11 -Wall -Wextra -Werror -pedantic -g -O1
 SAN      := -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE     := src/core/LevCodec.cpp src/core/LevFrame.cpp src/core/LevSession.cpp src/core/LevRegistry.cpp
 
-.PHONY: test-kotlin test-client arduino-stubs test vectors check-vectors embedded-flags clean
+.PHONY: check-names test-kotlin test-client arduino-stubs test vectors check-vectors embedded-flags clean
 
 test: build/test_core build/test_session build/test_registry build/test_lev build/test_ble
 	./build/test_core
@@ -27,7 +27,7 @@ build/test_registry: test/test_registry.cpp test/vectors.inc $(wildcard src/core
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) $(SAN) -o $@ test/test_registry.cpp $(CORE)
 
-build/test_lev: test/test_lev.cpp src/Lev.cpp src/Lev.h src/LevTransport.h $(wildcard src/core/*.h) $(CORE)
+build/test_lev: test/test_lev.cpp src/Lev.cpp src/LevMain.h src/LevTransport.h $(wildcard src/core/*.h) $(CORE)
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) $(SAN) -o $@ test/test_lev.cpp src/Lev.cpp $(CORE)
 
@@ -35,7 +35,7 @@ build/test_ble: test/test_ble.cpp src/LevBleLink.h src/LevTransport.h
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) $(SAN) -o $@ test/test_ble.cpp
 
-build/lev_sim: tools/lev_sim.cpp src/Lev.cpp src/Lev.h src/LevTransport.h $(wildcard src/core/*.h) $(CORE)
+build/lev_sim: tools/lev_sim.cpp src/Lev.cpp src/LevMain.h src/LevTransport.h $(wildcard src/core/*.h) $(CORE)
 	@mkdir -p build
 	$(CXX) -std=c++11 -Wall -Wextra -Werror -pedantic -O1 -g -o $@ tools/lev_sim.cpp src/Lev.cpp $(CORE)
 
@@ -58,6 +58,12 @@ test-kotlin: build/lev_sim
 	  android/protocol/src/test/resources/vectors.tsv build/lev_sim
 	java -cp build/kt:$(KT_STDLIB) io.github.deepanharsha.lev.core.CoreTestMainKt \
 	  android/protocol/src/test/resources/vectors.tsv build/lev_sim
+
+# Windows and macOS treat names that differ only in case as the same file, so a checkout
+# there silently loses one of them (this broke `#include <LEV.h>` for a Windows user).
+check-names:
+	@d=$$(git ls-files | tr 'A-Z' 'a-z' | sort | uniq -d); \
+	  if [ -n "$$d" ]; then echo "file names that differ only in case:"; echo "$$d"; exit 1; else echo "no case-colliding file names"; fi
 
 # Regenerate test vectors from the Python reference codec.
 vectors:
